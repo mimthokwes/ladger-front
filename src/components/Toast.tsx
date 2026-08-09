@@ -3,7 +3,12 @@ import { useSyncExternalStore, useState, useEffect, useCallback } from "react";
 import { X, CheckCircle2, XCircle, Info, AlertTriangle } from "lucide-react";
 import { toastStore, type ToastItem } from "@lib/toast";
 
-const ICONS = { success: CheckCircle2, error: XCircle, info: Info, warning: AlertTriangle };
+const ICONS = {
+  success: CheckCircle2,
+  error: XCircle,
+  info: Info,
+  warning: AlertTriangle,
+};
 
 const COLORS: Record<ToastItem["type"], string> = {
   success: "border-[var(--green)] text-[var(--green-text)]",
@@ -13,7 +18,7 @@ const COLORS: Record<ToastItem["type"], string> = {
 };
 
 const TOAST_HEIGHT = 64; // perkiraan tinggi 1 toast (px)
-const TOAST_GAP = 8;     // sama dengan gap-2
+const TOAST_GAP = 8; // sama dengan gap-2
 
 function ToastCard({
   item,
@@ -38,7 +43,7 @@ function ToastCard({
     const timer = setTimeout(() => onClose(item.id), 250);
     return () => clearTimeout(timer);
   }, [isLeaving, onClose, item.id]);
-  console.log("isLeaving :", isLeaving);
+  // console.log("isLeaving :", isLeaving);
 
   return (
     <div
@@ -52,7 +57,9 @@ function ToastCard({
         ${isLeaving ? "animate-toast-out" : "animate-toast-in"}`}
     >
       <Icon size={18} className="shrink-0 mt-0.5" />
-      <p className="flex-1 text-sm text-[var(--text-h)] leading-snug">{item.message}</p>
+      <p className="flex-1 text-sm text-[var(--text-h)] leading-snug">
+        {item.message}
+      </p>
       <button
         onClick={startLeave}
         className="text-[var(--text)] hover:text-[var(--text-h)] cursor-pointer shrink-0"
@@ -65,13 +72,22 @@ function ToastCard({
 }
 
 export function Toaster() {
-  const toasts = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot);
+  const toasts = useSyncExternalStore(
+    toastStore.subscribe,
+    toastStore.getSnapshot,
+  );
 
   return (
     <div className="fixed top-4 right-4 z-[100] w-80 max-w-[90vw] pointer-events-none">
       {toasts.map((t, index) => (
-        <ToastCard key={t.id} item={t} index={index} onClose={toastStore.removeToast} />
+        <ToastCard
+          key={t.id}
+          item={t}
+          index={index}
+          onClose={toastStore.removeToast}
+        />
       ))}
     </div>
   );
 }
+

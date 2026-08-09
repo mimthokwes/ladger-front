@@ -1,4 +1,4 @@
-// import React from 'react'
+import React from 'react'
 import { useState, useEffect } from "react";
 import { toast } from "@/lib/toast";
 import { useNavigate } from "react-router-dom";
@@ -14,7 +14,7 @@ function LoginPages() {
 
   const loginMutation = useLoginMutation();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
 
     loginMutation.mutate(
@@ -49,10 +49,10 @@ function LoginPages() {
         </div>
 
         {/* Right side - form */}
-        <div className="right w-full md:w-1/2 flex mt-4 justify-center px-12">
+        <div className="right w-full md:w-1/2 flex mt-2 justify-center items-center px-12">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-sm flex flex-col gap-4 mt-[5%]"
+            className="w-full max-w-sm flex flex-col gap-4"
           >
             <div className="text-left mb-6 mt-2">
               <h1 className="text-2xl font-semibold text-[var(--text-h)]">

@@ -16,6 +16,7 @@ export function useMeQuery() {
     queryFn: authService.getMe,
     // A failed "me" check (401) just means "not logged in" — not a real error.
     retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
