@@ -1,0 +1,113 @@
+// src/features/dashboard/components/DashboardStatRow.tsx
+import { Wallet, TrendingUp, HeartPulse } from "lucide-react";
+import StatCard from "@/components/StatCard";
+import { formatIDRCompact } from "@utils/format";
+import type { WealthCategory } from "@features/wealth/types/wealth.types";
+import type { HealthProfile } from "@features/health/types/health.types";
+
+interface DashboardStatRowProps {
+  netWorth: number;
+  totalAssets: number;
+  liquidCash: number;
+  totalLiabilities: number;
+  categories: WealthCategory[];
+  documentsCount: number;
+  instrumentsCount: number;
+  healthProfile?: HealthProfile | null;
+}
+
+export default function DashboardStatRow({
+  netWorth,
+  totalAssets,
+  liquidCash,
+  categories,
+  instrumentsCount,
+  healthProfile,
+}: DashboardStatRowProps) {
+  const cashCount = categories.filter((c) => c.type === "cash").length;
+
+  const bmiEval = healthProfile?.bmiEvaluation;
+  const weightKg = healthProfile?.weightKg;
+
+  let bmiValueNode: React.ReactNode = <span className="text-[#a89a8a]">—</span>;
+  let bmiBadgeNode: React.ReactNode = (
+    <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
+      <HeartPulse size={11} /> Belum diisi
+    </span>
+  );
+  let bmiSubText = "Kelola data di menu Health";
+
+  if (bmiEval && weightKg !== undefined) {
+    const isWarning = bmiEval.isWarning;
+    const isUnder = bmiEval.category === "underweight";
+    const textColor = isWarning
+      ? isUnder
+        ? "text-[#60a5fa]"
+        : "text-[#c23417]"
+      : "text-[#5fae9d]";
+    const badgeColor = isWarning
+      ? isUnder
+        ? "bg-[#60a5fa]/15 text-[#60a5fa]"
+        : "bg-[#c23417]/15 text-[#c23417]"
+      : "bg-[#5fae9d]/15 text-[#5fae9d]";
+
+    bmiValueNode = <span className={textColor}>{bmiEval.bmi} BMI</span>;
+    bmiBadgeNode = (
+      <span
+        className={`flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${badgeColor}`}
+      >
+        <HeartPulse size={11} /> {bmiEval.label}
+      </span>
+    );
+    bmiSubText = `Berat ${weightKg} kg (Ideal: ${bmiEval.idealWeightMin} - ${bmiEval.idealWeightMax} kg)`;
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+      {/* 1. Net Worth */}
+      <StatCard
+        label="Net Worth"
+        value={formatIDRCompact(netWorth)}
+        badge={
+          <span className="flex items-center gap-1 rounded bg-[#5fae9d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#5fae9d]">
+            <Wallet size={11} /> Real-time
+          </span>
+        }
+        sub={`Total nilai aset ${formatIDRCompact(totalAssets)}`}
+      />
+
+      {/* 2. Liquid Cash */}
+      <StatCard
+        label="Liquid Cash"
+        value={formatIDRCompact(liquidCash)}
+        badge={
+          <span className="rounded bg-[#5fae9d]/10 px-2 py-0.5 text-[10px] font-medium text-[#5fae9d]">
+            {cashCount} akun aktif
+          </span>
+        }
+        sub="Dana kas siap pakai"
+      />
+
+      {/* 3. Investasi & Instrumen */}
+      <StatCard
+        label="Investasi & Posisi"
+        value={`${instrumentsCount} Instrumen`}
+        badge={
+          <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
+            <TrendingUp size={11} /> Saham & Crypto
+          </span>
+        }
+        sub="Aset portofolio terdaftar"
+      />
+
+      {/* 4. Skor Kesehatan & BMI */}
+      <StatCard
+        label="Skor Kesehatan"
+        value={bmiValueNode}
+        badge={bmiBadgeNode}
+        sub={bmiSubText}
+      />
+    </div>
+  );
+}
+

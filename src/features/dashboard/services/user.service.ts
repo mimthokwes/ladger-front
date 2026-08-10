@@ -4,7 +4,7 @@ import type {
   User,
   UserResponse,
 } from "@features/dashboard/types/user.types";
-import { extractErrorMessage } from "@/lib/errors";
+import { extractErrorMessage } from "@lib/errors";
 
 export const userService = {
   getMe: async (): Promise<UserResponse> => {
@@ -12,7 +12,7 @@ export const userService = {
       const { data } = await axiosInstance.get<UserResponse>("/auth/me");
       return data;
     } catch (err) {
-      throw new Error(extractErrorMessage(err, "Something went wrong."));
+      throw new Error(extractErrorMessage(err, "Something went wrong."), { cause: err });
     }
   },
 
@@ -20,11 +20,11 @@ export const userService = {
     try {
       const { data } = await axiosInstance.patch<User>(
         "/auth/profile",
-        payload,
+        payload
       );
       return data;
     } catch (err) {
-      throw new Error(extractErrorMessage(err, "Failed to update profile."));
+      throw new Error(extractErrorMessage(err, "Failed to update profile."), { cause: err });
     }
   },
 
@@ -32,7 +32,7 @@ export const userService = {
     try {
       await axiosInstance.post("/auth/logout");
     } catch (err) {
-      throw new Error(extractErrorMessage(err, "Failed to logout."));
+      throw new Error(extractErrorMessage(err, "Failed to logout."), { cause: err });
     }
   },
 };

@@ -58,9 +58,28 @@ html, body {
   text-align: left;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-body::-webkit-scrollbar {
-  display: none;
+/* Sleek scrollbar styling for smooth scrolling */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2119;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4a3828;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2b2119 transparent;
 }
 
 @keyframes auth-carousel-scroll {
@@ -75,4 +94,23 @@ body::-webkit-scrollbar {
 .animate-auth-carousel {
   height: 200%;
   animation: auth-carousel-scroll 12s linear infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 45s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }

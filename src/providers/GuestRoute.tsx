@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 // Guards routes that should only be visible to users who are NOT logged in
 // (login, register). If already authenticated, bounce to the dashboard.
 export default function GuestRoute() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -16,7 +16,7 @@ export default function GuestRoute() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={user?.role === "admin" ? "/admin" : "/dashboard"} replace />;
   }
 
   return <Outlet />;

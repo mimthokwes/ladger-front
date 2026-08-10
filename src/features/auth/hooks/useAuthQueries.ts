@@ -44,6 +44,17 @@ export function useRegisterMutation() {
   });
 }
 
+export function useUpdateProfileMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: authService.updateProfile,
+    onSuccess: (data: AuthResponse) => {
+      queryClient.setQueryData(AUTH_QUERY_KEY, data);
+    },
+  });
+}
+
 export function useLogoutMutation() {
   const queryClient = useQueryClient();
 

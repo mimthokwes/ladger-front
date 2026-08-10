@@ -20,11 +20,16 @@ function LoginPages() {
     loginMutation.mutate(
       { email, password },
       {
-        onSuccess: () => {
-          navigate("/dashboard");
-          toast.success("Wallcome !!");
+        onSuccess: (data) => {
+          if (data?.user?.role === "admin") {
+            navigate("/admin");
+            toast.success(`Selamat datang, Admin ${data.user.name}!`);
+          } else {
+            navigate("/dashboard");
+            toast.success("Selamat datang kembali!");
+          }
         },
-      },
+      }
     );
   };
 

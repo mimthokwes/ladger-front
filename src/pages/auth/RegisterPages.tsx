@@ -28,11 +28,14 @@ function RegisterPages() {
     registerMutation.mutate(
       { name, email, password },
       {
-        onSuccess: () => {
-          // Register endpoint also logs the user in (sets auth cookie/token),
-          // so we go straight to the dashboard instead of the login page.
-          navigate("/dashboard");
-          toast.success("Welcome!");
+        onSuccess: (data) => {
+          sessionStorage.setItem("ladger_just_registered", "true");
+          if (data?.user?.role === "admin") {
+            navigate("/admin");
+          } else {
+            navigate("/dashboard");
+          }
+          toast.success("Pendaftaran berhasil! Selamat datang di Ladger.");
         },
       },
     );
