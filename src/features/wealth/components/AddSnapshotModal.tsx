@@ -56,14 +56,14 @@ export default function AddSnapshotModal({
         <>
           <button
             onClick={onClose}
-            className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary px-4 py-2 text-xs font-bold text-slate-300 cursor-pointer"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={create.isPending}
-            className="rounded-lg bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
             {create.isPending ? "Menyimpan..." : "Simpan Snapshot"}
           </button>
@@ -74,31 +74,31 @@ export default function AddSnapshotModal({
         <FormField label="Periode Snapshot (Tanggal)">
           <input
             type="date"
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none transition-colors focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
           />
         </FormField>
         <div>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[#a89a8a]">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
             Nilai Per Kategori
           </p>
           <div data-lenis-prevent className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">
             {categories.map((c) => (
               <div
                 key={c.id}
-                className="flex items-center justify-between gap-4 rounded-lg border border-[#2b2119]/50 bg-[#14100a] p-2.5"
+                className="flex items-center justify-between gap-4 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-2.5 shadow-sm"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span
-                    className="h-2 w-2 flex-shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
                     style={{ backgroundColor: categoryColor(c.type) }}
                   />
-                  <span className="truncate text-xs text-[#f0c896]">{c.name}</span>
+                  <span className="truncate text-xs font-bold text-[var(--text-h)]">{c.name}</span>
                 </div>
                 <input
                   type="number"
-                  className="w-36 rounded border border-[#2b2119] bg-[#1c1710] px-2.5 py-1 text-right text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                  className="liquid-glass-input w-36 rounded-lg px-2.5 py-1 text-right text-xs focus:outline-none"
                   defaultValue={c.currentAmount}
                   onChange={(e) =>
                     setAmounts((prev) => ({ ...prev, [c.id]: e.target.value }))

@@ -11,9 +11,6 @@ import {
   ChevronRight,
   ChevronLeft,
   CheckCircle2,
-  X,
-  Lock,
-  EyeOff,
   type LucideIcon,
 } from "lucide-react";
 import Modal from "./Modal";
@@ -174,8 +171,8 @@ export default function OnboardingTourModal({ open, onClose }: OnboardingTourMod
                 onClick={() => setCurrentStep(idx)}
                 className={`h-1.5 rounded-full transition-all ${
                   idx === currentStep
-                    ? "w-6 bg-[#e8a33d]"
-                    : "w-2 bg-[#2b2119] hover:bg-[#a89a8a]/40"
+                    ? "w-6 bg-sky-400"
+                    : "w-2 bg-white/20 hover:bg-white/40"
                 }`}
                 title={`Ke langkah ${idx + 1}`}
               />
@@ -187,7 +184,7 @@ export default function OnboardingTourModal({ open, onClose }: OnboardingTourMod
               <button
                 type="button"
                 onClick={handlePrev}
-                className="flex items-center gap-1 rounded-lg border border-[#2b2119] px-3 py-1.5 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+                className="liquid-glass-btn-secondary flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-300 cursor-pointer"
               >
                 <ChevronLeft size={13} /> Sebelumnya
               </button>
@@ -197,7 +194,7 @@ export default function OnboardingTourModal({ open, onClose }: OnboardingTourMod
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg px-3 py-1.5 text-xs text-[#a89a8a] transition-colors hover:text-[#f0c896]"
+                className="px-3 py-1.5 text-xs text-slate-400 font-medium transition-colors hover:text-white cursor-pointer"
               >
                 Lewati
               </button>
@@ -206,7 +203,7 @@ export default function OnboardingTourModal({ open, onClose }: OnboardingTourMod
             <button
               type="button"
               onClick={handleNext}
-              className="flex items-center gap-1.5 rounded-lg bg-[#e8a33d] px-4 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] shadow-md"
+              className="liquid-glass-btn-primary flex items-center gap-1.5 px-4 py-1.5 text-xs font-black text-white shadow-md cursor-pointer"
             >
               {isLast ? "Mulai Gunakan Ladger" : "Lanjut"}
               <ChevronRight size={13} />
@@ -217,41 +214,41 @@ export default function OnboardingTourModal({ open, onClose }: OnboardingTourMod
     >
       <div className="space-y-4 text-xs">
         {/* Step Header Banner */}
-        <div className="flex items-start gap-3.5 rounded-xl border border-[#2b2119] bg-[#14100a] p-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-[#2b2119] bg-[#1c1710] text-[#e8a33d] shadow-md">
+        <div className="flex items-start gap-3.5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-4 shadow-sm">
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400 shadow-md">
             <StepIcon size={24} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
               <span
-                className={`rounded px-2 py-0.5 text-[9px] font-semibold tracking-wide ${step.badgeColor}`}
+                className={`rounded-full px-2.5 py-0.5 text-[9px] font-black tracking-wide border ${step.badgeColor}`}
               >
                 {step.badge}
               </span>
-              <span className="text-[10px] text-[#a89a8a]">
+              <span className="text-[10.5px] text-slate-400 font-medium">
                 Langkah {currentStep + 1} dari {TOUR_STEPS.length}
               </span>
             </div>
-            <h3 className="text-sm font-bold text-[#f0c896]">{step.title}</h3>
-            <p className="text-[11px] text-[#a89a8a]">{step.subtitle}</p>
+            <h3 className="text-sm font-bold text-[var(--text-h)]">{step.title}</h3>
+            <p className="text-[11px] text-slate-400 font-medium">{step.subtitle}</p>
           </div>
         </div>
 
         {/* Step Description */}
-        <p className="text-[#a89a8a] leading-relaxed text-xs sm:text-[13px]">
+        <p className="text-slate-300 leading-relaxed text-xs sm:text-[13px] font-medium">
           {step.description}
         </p>
 
         {/* Feature Highlights Box */}
-        <div className="rounded-xl border border-[#2b2119]/80 bg-[#1c1710]/60 p-3.5 space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#e8a33d]">
+        <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-4 space-y-2.5 shadow-sm">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
             Fitur Utama
           </p>
           <div className="grid grid-cols-1 gap-2">
             {step.highlights.map((h, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <CheckCircle2 size={13} className="text-[#5fae9d] flex-shrink-0" />
-                <span className="text-xs text-[#f0c896]">{h}</span>
+              <div key={i} className="flex items-center gap-2.5">
+                <CheckCircle2 size={14} className="text-emerald-400 flex-shrink-0" />
+                <span className="text-slate-200 font-medium">{h}</span>
               </div>
             ))}
           </div>

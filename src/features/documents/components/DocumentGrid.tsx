@@ -40,7 +40,7 @@ export default function DocumentGrid({
       }
     >
       {isLoading ? (
-        <div className="py-16 text-center text-xs text-[#a89a8a]">Memuat vault dokumen...</div>
+        <div className="py-16 text-center text-xs text-slate-400">Memuat vault dokumen...</div>
       ) : documents.length === 0 ? (
         <EmptyState
           icon={FileText}
@@ -53,7 +53,7 @@ export default function DocumentGrid({
           action={
             <button
               onClick={onOpenUpload}
-              className="mt-2 rounded-lg bg-[#e8a33d] px-3.5 py-1.5 text-xs font-semibold text-black"
+              className="liquid-glass-btn-primary mt-2 flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white shadow-md cursor-pointer"
             >
               Unggah Dokumen Pertama
             </button>

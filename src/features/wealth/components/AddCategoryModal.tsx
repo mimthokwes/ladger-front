@@ -55,16 +55,16 @@ export default function AddCategoryModal({ open, onClose }: AddCategoryModalProp
         <>
           <button
             onClick={onClose}
-            className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary px-4 py-2 text-xs font-bold text-slate-300 cursor-pointer"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={create.isPending}
-            className="rounded-lg bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
-            {create.isPending ? "Menyimpan..." : "Simpan"}
+            {create.isPending ? "Menyimpan..." : "Simpan Kategori"}
           </button>
         </>
       }
@@ -72,7 +72,7 @@ export default function AddCategoryModal({ open, onClose }: AddCategoryModalProp
       <div className="flex flex-col gap-4">
         <FormField label="Nama Kategori / Akun">
           <input
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/50 outline-none transition-colors focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="e.g. BCA Tabungan / KPR Bank"
@@ -80,13 +80,13 @@ export default function AddCategoryModal({ open, onClose }: AddCategoryModalProp
         </FormField>
         <FormField label="Tipe Kategori">
           <select
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none transition-colors focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             value={form.type}
             onChange={(e) => setForm({ ...form, type: e.target.value as CategoryType })}
           >
             {(["cash", "investment", "property", "receivable", "liability"] as CategoryType[]).map(
               (t) => (
-                <option key={t} value={t} className="bg-[#1c1710]">
+                <option key={t} value={t} className="bg-slate-900 text-white">
                   {CATEGORY_TYPE_LABELS[t]}
                 </option>
               )
@@ -96,7 +96,7 @@ export default function AddCategoryModal({ open, onClose }: AddCategoryModalProp
         <FormField label="Urutan Tampil">
           <input
             type="number"
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none transition-colors focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             value={form.sortOrder}
             onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) })}
           />

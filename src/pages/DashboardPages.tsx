@@ -112,7 +112,7 @@ export default function DashboardPages() {
     : "Ringkasan data keuangan & portofolio Anda";
 
   return (
-    <div className="min-h-full space-y-4 sm:space-y-6 bg-[#0d0a08] p-3.5 sm:p-6 lg:p-8">
+    <div className="min-h-full space-y-4 sm:space-y-6 bg-transparent p-3.5 sm:p-6 lg:p-8 text-[var(--text)]">
       {/* Page Header */}
       <PageHeader
         title="Dashboard"
@@ -120,9 +120,9 @@ export default function DashboardPages() {
         action={
           <NavLink
             to="/wealth"
-            className="flex items-center gap-1.5 rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-1.5 text-xs text-[#f0c896] transition-colors hover:border-[#e8a33d]"
+            className="liquid-glass-btn-secondary flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-[var(--text-h)] shadow-sm"
           >
-            <Wallet size={13} className="text-[#e8a33d]" />
+            <Wallet size={13} className="text-[var(--accent)]" />
             Kelola Wealth
           </NavLink>
         }

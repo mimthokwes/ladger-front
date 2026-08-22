@@ -12,25 +12,26 @@ interface StatCardProps {
 export default function StatCard({ label, value, sub, badge, className = "" }: StatCardProps) {
   return (
     <div
-      className={`flex flex-col justify-between gap-1.5 sm:gap-2.5 rounded-xl border border-[#2b2119] bg-[#1c1710] p-3 sm:p-4 lg:p-5 transition-colors hover:border-[#2b2119]/80 ${className}`}
+      className={`liquid-glass-card flex flex-col justify-between gap-2 p-3.5 sm:p-4 lg:p-5 transition-all duration-200 hover:scale-[1.01] ${className}`}
     >
       <div className="space-y-1">
-        <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#a89a8a] line-clamp-1">
+        <span className="text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 line-clamp-1">
           {label}
         </span>
-        <div className="text-sm sm:text-xl lg:text-2xl font-bold text-[#f0c896] leading-tight truncate">
+        <div className="text-base sm:text-xl lg:text-2xl font-black text-[var(--text-h)] leading-tight truncate">
           {value}
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 pt-0.5">
+      <div className="flex flex-col gap-1 pt-1">
         {badge && (
           <div className="flex items-center gap-1.5 overflow-hidden">
             {badge}
           </div>
         )}
-        {sub && <span className="text-[10px] sm:text-xs text-[#a89a8a] line-clamp-1 leading-snug">{sub}</span>}
+        {sub && <span className="text-[10px] sm:text-xs text-neutral-400 line-clamp-1 leading-snug">{sub}</span>}
       </div>
     </div>
   );
 }
+

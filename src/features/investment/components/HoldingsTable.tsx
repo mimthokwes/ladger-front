@@ -28,14 +28,14 @@ export default function HoldingsTable({
       action={
         <button
           onClick={onAddPosition}
-          className="flex items-center gap-1 text-[11px] font-medium text-[#e8a33d] transition-opacity hover:opacity-80"
+          className="liquid-glass-btn-primary flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white shadow-md cursor-pointer"
         >
-          <Plus size={12} /> Tambah Posisi
+          <Plus size={13} /> Tambah Posisi
         </button>
       }
     >
       {loading ? (
-        <div className="py-12 text-center text-xs text-[#a89a8a]">
+        <div className="py-12 text-center text-xs text-slate-400">
           Memuat portofolio aset...
         </div>
       ) : instruments.length === 0 ? (
@@ -46,7 +46,7 @@ export default function HoldingsTable({
           action={
             <button
               onClick={onAddPosition}
-              className="mt-2 rounded-lg bg-[#e8a33d] px-3 py-1.5 text-xs font-semibold text-black"
+              className="liquid-glass-btn-primary mt-2 flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white shadow-md cursor-pointer"
             >
               Tambah Posisi Pertama
             </button>
@@ -56,16 +56,16 @@ export default function HoldingsTable({
         <div data-lenis-prevent className="w-full overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#2b2119] pb-2 text-left text-[10px] uppercase tracking-wider text-[#a89a8a]">
-                <th className="pb-2 pl-2">Asset</th>
-                <th className="pb-2 px-3 text-right">Current Price</th>
-                <th className="pb-2 px-3 text-right">Nominal / Value</th>
-                <th className="pb-2 px-3 text-right">Price Saat Buy</th>
-                <th className="pb-2 px-3 text-right">Qty</th>
-                <th className="pb-2 px-3 text-right">24H</th>
-                <th className="pb-2 px-3 text-right">P&L</th>
-                <th className="pb-2 px-3 text-right">Alloc %</th>
-                <th className="pb-2 pr-2 text-right">Aksi</th>
+              <tr className="border-b border-[var(--glass-border)] pb-2 text-left text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                <th className="pb-3 pl-2">Asset</th>
+                <th className="pb-3 px-3 text-right">Current Price</th>
+                <th className="pb-3 px-3 text-right">Nominal / Value</th>
+                <th className="pb-3 px-3 text-right">Price Saat Buy</th>
+                <th className="pb-3 px-3 text-right">Qty</th>
+                <th className="pb-3 px-3 text-right">24H</th>
+                <th className="pb-3 px-3 text-right">P&L</th>
+                <th className="pb-3 px-3 text-right">Alloc %</th>
+                <th className="pb-3 pr-2 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>

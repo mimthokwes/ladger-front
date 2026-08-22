@@ -7,7 +7,8 @@ import {
   useCryptoPriceQuery,
   useStockPriceQuery,
 } from "@features/currency/hooks/useCurrencyQueries";
-import { formatIDR, formatPercent, formatCurrencyAuto } from "@utils/format";
+import { formatPercent, formatCurrencyAuto } from "@utils/format";
+import { useSettings } from "@/context/SettingsContext";
 
 interface SelectedAsset {
   symbol: string;
@@ -68,180 +69,159 @@ export default function UnifiedAssetSearch({
           ];
 
     return list
-      .filter((c) => c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
-      .slice(0, 6);
+      .filter(
+        (c) =>
+          c.symbol.toLowerCase().includes(q) ||
+          c.name.toLowerCase().includes(q)
+      )
+      .slice(0, 8);
   }, [cryptoSymbolsData, query, filterType]);
 
-  const hasResults =
-    (cryptoMatches.length > 0 && filterType !== "stock") ||
-    (stockMatches.length > 0 && filterType !== "crypto");
-
-  const handleSelectCrypto = (symbol: string, name: string) => {
-    setSelectedAsset({ symbol, name, type: "crypto" });
+  const handleSelectAsset = (asset: SelectedAsset) => {
+    setSelectedAsset(asset);
     setIsDropdownOpen(false);
     setQuery("");
   };
 
-  const handleSelectStock = (symbol: string, name: string) => {
-    setSelectedAsset({ symbol, name, type: "stock" });
-    setIsDropdownOpen(false);
-    setQuery("");
+  const handleAddPositionClick = (asset: { symbol: string; name: string; type: string }) => {
+    if (onAddPositionWithAsset) {
+      onAddPositionWithAsset(asset);
+    }
   };
 
   return (
-    <div ref={containerRef} className="relative space-y-3">
-      {/* Search Input Bar & Filters */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-[#2b2119] bg-[#14100a] p-3 shadow-lg">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles size={14} className="text-[#e8a33d]" />
-            <span className="text-xs font-semibold text-[#f0c896]">
-              Cari & Cek Harga Aset (Crypto & Saham)
-            </span>
-          </div>
-
-          {/* Quick Filter Badges */}
-          <div className="flex items-center gap-1.5 text-[10px]">
-            <button
-              onClick={() => setFilterType("all")}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
-                filterType === "all"
-                  ? "bg-[#e8a33d] text-black"
-                  : "bg-[#1c1710] text-[#a89a8a] hover:text-[#f0c896]"
-              }`}
-            >
-              Semua
-            </button>
-            <button
-              onClick={() => setFilterType("crypto")}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
-                filterType === "crypto"
-                  ? "bg-[#e8a33d] text-black"
-                  : "bg-[#1c1710] text-[#a89a8a] hover:text-[#f0c896]"
-              }`}
-            >
-              Crypto
-            </button>
-            <button
-              onClick={() => setFilterType("stock")}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
-                filterType === "stock"
-                  ? "bg-[#60a5fa] text-black"
-                  : "bg-[#1c1710] text-[#a89a8a] hover:text-[#f0c896]"
-              }`}
-            >
-              Saham / ETF
-            </button>
-          </div>
-        </div>
-
-        {/* Search Bar Input */}
-        <div className="relative">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a89a8a]" />
+    <div className="flex flex-col gap-4">
+      {/* Search Input Bar with Filter Pills */}
+      <div ref={containerRef} className="relative w-full">
+        <div className="relative flex items-center">
+          <Search size={16} className="absolute left-3.5 text-slate-400 pointer-events-none" />
           <input
             type="text"
+            className="liquid-glass-input w-full rounded-2xl pl-10 pr-24 py-2.5 text-xs focus:outline-none"
+            placeholder="Cari nama atau simbol saham / crypto (e.g. BBCA, AAPL, BTC, SOL)..."
             value={query}
-            onFocus={() => setIsDropdownOpen(true)}
             onChange={(e) => {
               setQuery(e.target.value);
               setIsDropdownOpen(true);
             }}
-            placeholder="Ketik nama crypto atau kode saham (misal: BTC, Ethereum, BBCA.JK, AAPL, NVDA)..."
-            className="w-full rounded-xl border border-[#2b2119] bg-[#1c1710] py-2.5 pl-10 pr-9 text-xs text-[#f0c896] placeholder-[#a89a8a]/50 outline-none transition-colors focus:border-[#e8a33d]"
+            onFocus={() => setIsDropdownOpen(true)}
           />
-          {query && (
-            <button
-              onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a89a8a] hover:text-[#f0c896]"
-            >
-              <X size={14} />
-            </button>
-          )}
+
+          {/* Filter Pills right inside the input */}
+          <div className="absolute right-2 flex items-center gap-1">
+            {(["all", "stock", "crypto"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setFilterType(t)}
+                className={`rounded-lg px-2 py-1 text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                  filterType === t
+                    ? "bg-sky-500/25 border border-sky-500/40 text-sky-300 shadow-sm"
+                    : "text-slate-400 hover:text-[var(--text-h)]"
+                }`}
+              >
+                {t === "all" ? "Semua" : t === "stock" ? "Saham" : "Crypto"}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* Autocomplete Results Dropdown Popover */}
+        {isDropdownOpen && query.trim().length > 0 && (
+          <div className="liquid-glass-panel absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-2xl p-2 shadow-2xl backdrop-blur-xl">
+            {searchingStock && (
+              <div className="p-3 text-center text-xs text-slate-400">
+                Mencari instrumen saham...
+              </div>
+            )}
+
+            {/* Crypto Results Group */}
+            {filterType !== "stock" && cryptoMatches.length > 0 && (
+              <div className="mb-2">
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1">
+                  <Sparkles size={11} /> Cryptocurrency
+                </div>
+                {cryptoMatches.map((c) => (
+                  <button
+                    key={`crypto-${c.symbol}`}
+                    type="button"
+                    onClick={() =>
+                      handleSelectAsset({
+                        symbol: c.symbol.toUpperCase(),
+                        name: c.name,
+                        type: "crypto",
+                      })
+                    }
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-sky-500/15 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500/20 text-[9px] font-bold text-sky-400">
+                        {c.symbol.slice(0, 1)}
+                      </span>
+                      <div>
+                        <span className="font-black text-[var(--text-h)]">{c.symbol.toUpperCase()}</span>
+                        <span className="ml-2 text-[11px] text-slate-400">{c.name}</span>
+                      </div>
+                    </div>
+                    <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300">
+                      CRYPTO
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Stock Results Group */}
+            {filterType !== "crypto" && stockMatches.length > 0 && (
+              <div>
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1">
+                  <Sparkles size={11} /> Saham & Index
+                </div>
+                {stockMatches.map((s) => (
+                  <button
+                    key={`stock-${s.symbol}`}
+                    type="button"
+                    onClick={() =>
+                      handleSelectAsset({
+                        symbol: s.symbol,
+                        name: s.name || s.symbol,
+                        type: "stock",
+                      })
+                    }
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-indigo-500/15 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/20 text-[9px] font-bold text-indigo-400">
+                        {s.symbol.slice(0, 1)}
+                      </span>
+                      <div>
+                        <span className="font-black text-[var(--text-h)]">{s.symbol}</span>
+                        <span className="ml-2 text-[11px] text-slate-400">{s.name}</span>
+                      </div>
+                    </div>
+                    <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-300">
+                      {s.exchange || "STOCK"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {!searchingStock && cryptoMatches.length === 0 && stockMatches.length === 0 && (
+              <div className="p-4 text-center text-xs text-slate-400">
+                Tidak ada instrumen ditemukan untuk "{query}".
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Autocomplete Dropdown */}
-      {isDropdownOpen && query.trim().length >= 1 && (
-        <div
-          data-lenis-prevent
-          className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-[#2b2119] bg-[#1c1710] p-2 shadow-2xl backdrop-blur-md"
-        >
-          {searchingStock && (
-            <div className="p-2 text-center text-[11px] text-[#a89a8a]">
-              Mencari data pasar...
-            </div>
-          )}
-
-          {!hasResults && !searchingStock ? (
-            <div className="p-3 text-center text-xs text-[#a89a8a]">
-              Tidak ditemukan aset untuk "{query}". Coba simbol lain (contoh: BTC, BBCA.JK, AAPL).
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {/* Crypto Group */}
-              {cryptoMatches.length > 0 && filterType !== "stock" && (
-                <div>
-                  <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-[#e8a33d]">
-                    Crypto Coins ({cryptoMatches.length})
-                  </span>
-                  <div className="mt-1 space-y-1">
-                    {cryptoMatches.map((c) => (
-                      <button
-                        key={`crypto-${c.symbol}`}
-                        onClick={() => handleSelectCrypto(c.symbol, c.name)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-[#2b2119]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-[#e8a33d]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#e8a33d]">
-                            CRYPTO
-                          </span>
-                          <span className="font-semibold text-[#f0c896]">{c.symbol}</span>
-                          <span className="text-[#a89a8a]">{c.name}</span>
-                        </div>
-                        <span className="text-[10px] text-[#a89a8a]">CoinGecko</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Stock Group */}
-              {stockMatches.length > 0 && filterType !== "crypto" && (
-                <div>
-                  <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-[#60a5fa]">
-                    Saham & ETF ({stockMatches.length})
-                  </span>
-                  <div className="mt-1 space-y-1">
-                    {stockMatches.slice(0, 6).map((s) => (
-                      <button
-                        key={`stock-${s.symbol}`}
-                        onClick={() => handleSelectStock(s.symbol, s.name)}
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-[#2b2119]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-[#60a5fa]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#60a5fa]">
-                            STOCK
-                          </span>
-                          <span className="font-semibold text-[#f0c896]">{s.symbol}</span>
-                          <span className="max-w-[200px] truncate text-[#a89a8a]">{s.name}</span>
-                        </div>
-                        <span className="text-[10px] text-[#a89a8a]">Yahoo Finance</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Selected Asset Live Quote Card */}
+      {/* Selected Asset Live Quote Card & Action */}
       {selectedAsset && (
         <SelectedAssetQuoteCard
           asset={selectedAsset}
           onClose={() => setSelectedAsset(null)}
-          onAddPosition={onAddPositionWithAsset}
+          onAddPosition={handleAddPositionClick}
         />
       )}
     </div>
@@ -259,10 +239,12 @@ function SelectedAssetQuoteCard({
   onClose,
   onAddPosition,
 }: SelectedAssetQuoteCardProps) {
+  const { primaryCurrency } = useSettings();
+  const isUsdMode = primaryCurrency === "USD";
   const isCrypto = asset.type === "crypto";
   const { data: cryptoQuote, isLoading: loadingCrypto } = useCryptoPriceQuery(
     isCrypto ? asset.symbol : "",
-    "idr"
+    isUsdMode ? "usd" : "idr"
   );
   const { data: stockQuote, isLoading: loadingStock } = useStockPriceQuery(
     isCrypto ? "" : asset.symbol
@@ -272,28 +254,29 @@ function SelectedAssetQuoteCard({
   const price = isCrypto ? cryptoQuote?.price : stockQuote?.price;
   const change24h = isCrypto ? cryptoQuote?.change24h : stockQuote?.changePercent24h;
   const isPositive = change24h !== null && change24h !== undefined && change24h >= 0;
-  const isUsd = !isCrypto && stockQuote?.currency === "USD";
+  const isIndoStock = !isCrypto && (asset.symbol.toUpperCase().endsWith(".JK") || stockQuote?.currency === "IDR");
+  const isUsd = !isIndoStock && (isCrypto ? isUsdMode : stockQuote?.currency === "USD");
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#e8a33d]/30 bg-gradient-to-r from-[#1c1710] to-[#14100a] p-4 shadow-xl">
+    <div className="liquid-glass-card flex flex-col gap-3 p-4.5 shadow-2xl">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
-            className={`rounded px-2 py-0.5 text-[10px] font-bold ${
+            className={`rounded-lg px-2 py-0.5 text-[10px] font-extrabold border ${
               isCrypto
-                ? "bg-[#e8a33d]/20 text-[#e8a33d]"
-                : "bg-[#60a5fa]/20 text-[#60a5fa]"
+                ? "bg-sky-500/20 border-sky-500/30 text-sky-400"
+                : "bg-indigo-500/20 border-indigo-500/30 text-indigo-400"
             }`}
           >
             {asset.type.toUpperCase()}
           </span>
-          <h4 className="text-sm font-bold text-[#f0c896]">{asset.symbol}</h4>
-          <span className="text-xs text-[#a89a8a]">{asset.name}</span>
+          <h4 className="text-sm font-black text-[var(--text-h)]">{asset.symbol}</h4>
+          <span className="text-xs text-slate-400">{asset.name}</span>
         </div>
 
         <button
           onClick={onClose}
-          className="rounded p-1 text-[#a89a8a] transition-colors hover:text-[#f0c896]"
+          className="rounded-lg p-1 text-slate-400 transition-colors hover:text-[var(--text-h)]"
         >
           <X size={16} />
         </button>
@@ -301,9 +284,9 @@ function SelectedAssetQuoteCard({
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] uppercase text-[#a89a8a]">Harga Pasar Saat Ini</span>
-          <div className="flex items-baseline gap-2">
-            <p className="text-xl font-bold text-[#f0c896]">
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Harga Pasar Saat Ini</span>
+          <div className="flex items-baseline gap-2 mt-0.5">
+            <p className="text-xl sm:text-2xl font-black text-[var(--text-h)]">
               {isLoading ? (
                 "Memuat harga..."
               ) : price !== undefined && price !== null ? (
@@ -314,10 +297,10 @@ function SelectedAssetQuoteCard({
             </p>
             {change24h !== null && change24h !== undefined && (
               <span
-                className={`inline-flex items-center gap-0.5 rounded px-2 py-0.5 text-xs font-semibold ${
+                className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-xs font-bold ${
                   isPositive
-                    ? "bg-[#5fae9d]/15 text-[#5fae9d]"
-                    : "bg-[#c23417]/15 text-[#c23417]"
+                    ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
+                    : "bg-rose-500/15 border border-rose-500/30 text-rose-400"
                 }`}
               >
                 {isPositive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
@@ -330,7 +313,7 @@ function SelectedAssetQuoteCard({
         {onAddPosition && (
           <button
             onClick={() => onAddPosition({ symbol: asset.symbol, name: asset.name, type: asset.type })}
-            className="flex items-center gap-1.5 rounded-xl bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black shadow-md transition-colors hover:bg-[#d4922c]"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 px-4.5 py-2 text-xs font-bold text-white shadow-lg"
           >
             <Plus size={14} /> Tambah ke Portofolio
           </button>

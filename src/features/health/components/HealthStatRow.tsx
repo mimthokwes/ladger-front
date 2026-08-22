@@ -73,8 +73,8 @@ export default function HealthStatRow({
         label="Berat Badan"
         value={`${weightKg} kg`}
         badge={
-          <span className={`rounded bg-[#14100a] px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold ${deltaColor}`}>
-            <Scale size={10} className="inline mr-1" />
+          <span className={`rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold ${deltaColor}`}>
+            <Scale size={11} className="inline mr-1" />
             {deltaText}
           </span>
         }

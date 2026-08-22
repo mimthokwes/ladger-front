@@ -17,7 +17,7 @@ export default function NetWorthTrendChart({ data }: NetWorthTrendChartProps) {
     <SectionPanel title="Net Worth Trend">
       <div className="h-40 w-full pt-2">
         {data.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-xs text-[#a89a8a]">
+          <div className="flex h-full items-center justify-center text-xs text-slate-400">
             Catat snapshot di menu Wealth untuk melihat grafik tren kekayaan
           </div>
         ) : (
@@ -27,22 +27,24 @@ export default function NetWorthTrendChart({ data }: NetWorthTrendChartProps) {
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#a89a8a", fontSize: 10 }}
+                tick={{ fill: "#94a3b8", fontSize: 10 }}
               />
               <RechartTooltip
-                cursor={{ fill: "transparent" }}
+                cursor={{ fill: "rgba(255,255,255,0.05)" }}
                 contentStyle={{
-                  background: "#1c1710",
-                  border: "1px solid #2b2119",
-                  borderRadius: 8,
-                  color: "#f0c896",
-                  fontSize: 11,
+                  background: "rgba(15, 23, 42, 0.95)",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  borderRadius: 12,
+                  color: "#ffffff",
+                  fontSize: 12,
+                  backdropFilter: "blur(12px)",
                 }}
-                formatter={(v: number | string | undefined) =>
-                  typeof v === "number" ? formatIDRCompact(v) : "—"
-                }
+                formatter={(v: any) => [
+                  typeof v === "number" ? formatIDRCompact(v) : "—",
+                  "Net Worth",
+                ]}
               />
-              <Bar dataKey="value" radius={[4, 4, 0, 0]} fill="#e8a33d" />
+              <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="#38bdf8" />
             </BarChart>
           </ResponsiveContainer>
         )}

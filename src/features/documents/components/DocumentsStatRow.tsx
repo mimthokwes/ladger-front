@@ -70,8 +70,8 @@ export default function DocumentsStatRow({ documents }: DocumentsStatRowProps) {
         label="Arsip Finansial"
         value={`${financialCount} Berkas`}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
-            <FileText size={10} /> {total > 0 ? `${Math.round((financialCount / total) * 100)}% Arsip` : "Prioritas"}
+          <span className="flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-400">
+            <FileText size={11} /> {total > 0 ? `${Math.round((financialCount / total) * 100)}% Arsip` : "Prioritas"}
           </span>
         }
         sub="Bukti transaksi, polis & pajak"
@@ -83,12 +83,12 @@ export default function DocumentsStatRow({ documents }: DocumentsStatRowProps) {
         value={latestDoc ? formatRelativeTime(latestDoc.uploadedAt) : "—"}
         badge={
           latestDoc ? (
-            <span className="flex items-center gap-1 rounded border border-[#2b2119] bg-[#14100a] px-2 py-0.5 text-[10px] font-medium text-[#f0c896] max-w-[130px] truncate">
-              <Clock size={10} className="text-[#e8a33d] flex-shrink-0" />
+            <span className="flex items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--text-h)] max-w-[130px] truncate">
+              <Clock size={11} className="text-sky-400 flex-shrink-0" />
               <span className="truncate">{latestDoc.category}</span>
             </span>
           ) : (
-            <span className="rounded bg-[#2b2119]/50 px-2 py-0.5 text-[10px] text-[#a89a8a]">
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-400">
               Belum ada file
             </span>
           )

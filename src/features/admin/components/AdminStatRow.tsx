@@ -16,7 +16,7 @@ export default function AdminStatRow({ stats, isLoading }: AdminStatRowProps) {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-28 animate-pulse rounded-xl border border-[#2b2119] bg-[#14100a]"
+            className="h-28 animate-pulse rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)]"
           />
         ))}
       </div>
@@ -41,8 +41,8 @@ export default function AdminStatRow({ stats, isLoading }: AdminStatRowProps) {
         label="Total Pengguna"
         value={`${users.total} Akun`}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
-            <Users size={10} /> {users.admins} Admin
+          <span className="flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-400">
+            <Users size={11} /> {users.admins} Admin
           </span>
         }
         sub={`${users.standard} Pengguna reguler terdaftar`}
@@ -53,8 +53,8 @@ export default function AdminStatRow({ stats, isLoading }: AdminStatRowProps) {
         label="Storage & Vault"
         value={formatBytes(platform.totalStorageBytes)}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#5fae9d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#5fae9d]">
-            <HardDrive size={10} /> {platform.documents} Berkas
+          <span className="flex items-center gap-1 rounded-full border border-teal-500/30 bg-teal-500/15 px-2.5 py-0.5 text-[10px] font-bold text-teal-400">
+            <HardDrive size={11} /> {platform.documents} Berkas
           </span>
         }
         sub="Terenkripsi AES-256-GCM"
@@ -65,8 +65,8 @@ export default function AdminStatRow({ stats, isLoading }: AdminStatRowProps) {
         label="Aktivitas Platform"
         value={`${platform.wealthCategories + platform.instruments} Item`}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#60a5fa]/15 px-2 py-0.5 text-[10px] font-semibold text-[#60a5fa]">
-            <TrendingUp size={10} /> {platform.transactions} Transaksi
+          <span className="flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-bold text-indigo-400">
+            <TrendingUp size={11} /> {platform.transactions} Transaksi
           </span>
         }
         sub={`${platform.healthProfiles} Profil & ${platform.healthLogs} Log Sehat`}
@@ -77,8 +77,8 @@ export default function AdminStatRow({ stats, isLoading }: AdminStatRowProps) {
         label="Kesehatan Server"
         value={`${system.memoryUsageMB} MB`}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#22c55e]/15 px-2 py-0.5 text-[10px] font-semibold text-[#22c55e]">
-            <Cpu size={10} /> Node {system.nodeVersion}
+          <span className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
+            <Cpu size={11} /> Node {system.nodeVersion}
           </span>
         }
         sub={formatUptime(system.uptimeSeconds)}

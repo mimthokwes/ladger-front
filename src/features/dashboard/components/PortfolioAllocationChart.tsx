@@ -5,7 +5,7 @@ import SectionPanel from "@/components/SectionPanel";
 import EmptyState from "@/components/EmptyState";
 import { formatIDRCompact } from "@utils/format";
 
-const ALLOCATION_COLORS = ["#5fae9d", "#e8a33d", "#60a5fa", "#a78bfa", "#f59e0b"];
+const ALLOCATION_COLORS = ["#38bdf8", "#818cf8", "#34d399", "#c084fc", "#f43f5e"];
 
 export interface AllocationItem {
   name: string;
@@ -28,9 +28,9 @@ function CustomDashboardPieTooltip({ active, payload, total }: CustomTooltipProp
     const item = payload[0].payload;
     const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : "0";
     return (
-      <div className="relative z-50 rounded-xl border border-[#5fae9d]/40 bg-[#1c1710] px-3 py-1.5 shadow-2xl text-xs backdrop-blur-md">
-        <p className="font-bold text-[#f0c896]">{item.name}</p>
-        <p className="text-[11px] font-semibold text-[#5fae9d]">{pct}%</p>
+      <div className="relative z-50 rounded-2xl border border-[var(--glass-border)] bg-slate-900/90 px-3.5 py-2 shadow-2xl text-xs backdrop-blur-md">
+        <p className="font-bold text-[var(--text-h)]">{item.name}</p>
+        <p className="text-[11px] font-black text-sky-400 mt-0.5">{pct}%</p>
       </div>
     );
   }
@@ -77,8 +77,8 @@ export default function PortfolioAllocationChart({
                     <Cell
                       key={`cell-${index}`}
                       fill={ALLOCATION_COLORS[index % ALLOCATION_COLORS.length]}
-                      stroke="#1c1710"
-                      strokeWidth={2}
+                      stroke="rgba(255,255,255,0.15)"
+                      strokeWidth={1.5}
                       className="cursor-pointer transition-opacity hover:opacity-80"
                     />
                   ))}
@@ -87,10 +87,10 @@ export default function PortfolioAllocationChart({
             </ResponsiveContainer>
             {/* Center Total Text */}
             <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
-              <span className="text-sm font-bold text-[#f0c896]">
+              <span className="text-sm font-black text-[var(--text-h)]">
                 {formatIDRCompact(totalValue)}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-[#a89a8a]">Total Aset</span>
+              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Total Aset</span>
             </div>
           </div>
 
@@ -99,19 +99,24 @@ export default function PortfolioAllocationChart({
             {filteredData.map((item, idx) => {
               const pct = totalSum > 0 ? ((item.value / totalSum) * 100).toFixed(1) : "0";
               return (
-                <div key={idx} className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
+                <div key={idx} className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-2 text-xs shadow-sm">
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className="h-2.5 w-2.5 rounded-full flex-shrink-0"
                       style={{
                         backgroundColor: ALLOCATION_COLORS[idx % ALLOCATION_COLORS.length],
                       }}
                     />
-                    <span className="text-[#a89a8a]">{item.name}</span>
+                    <span className="font-bold text-[var(--text-h)]">{item.name}</span>
                   </div>
-                  <span className="rounded-md border border-[#5fae9d]/30 bg-[#5fae9d]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#5fae9d]">
-                    {pct}%
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[var(--text-h)]">
+                      {formatIDRCompact(item.value)}
+                    </span>
+                    <span className="rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-black text-sky-400">
+                      {pct}%
+                    </span>
+                  </div>
                 </div>
               );
             })}

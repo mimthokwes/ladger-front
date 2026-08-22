@@ -44,6 +44,17 @@ export function useRegisterMutation() {
   });
 }
 
+export function useGoogleLoginMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: authService.googleLogin,
+    onSuccess: (data: AuthResponse) => {
+      queryClient.setQueryData(AUTH_QUERY_KEY, data);
+    },
+  });
+}
+
 export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
 

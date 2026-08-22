@@ -33,7 +33,7 @@ export default function RecentTransactionsPanel() {
       action={
         totalPages > 1 ? (
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-[#a89a8a]">
+            <span className="text-[10px] text-slate-400 font-medium">
               {page + 1} / {totalPages}
             </span>
             <div className="flex items-center gap-1">
@@ -41,7 +41,7 @@ export default function RecentTransactionsPanel() {
                 type="button"
                 onClick={handlePrev}
                 disabled={page === 0}
-                className="flex h-6 w-6 items-center justify-center rounded border border-[#2b2119] bg-[#14100a] text-[#f0c896] transition-colors hover:border-[#e8a33d] disabled:opacity-30 disabled:hover:border-[#2b2119]"
+                className="liquid-glass-btn-secondary flex h-6 w-6 items-center justify-center rounded-lg text-slate-300 transition-colors disabled:opacity-30 cursor-pointer"
                 title="Halaman sebelumnya"
               >
                 <ChevronLeft size={13} />
@@ -50,7 +50,7 @@ export default function RecentTransactionsPanel() {
                 type="button"
                 onClick={handleNext}
                 disabled={page >= totalPages - 1}
-                className="flex h-6 w-6 items-center justify-center rounded border border-[#2b2119] bg-[#14100a] text-[#f0c896] transition-colors hover:border-[#e8a33d] disabled:opacity-30 disabled:hover:border-[#2b2119]"
+                className="liquid-glass-btn-secondary flex h-6 w-6 items-center justify-center rounded-lg text-slate-300 transition-colors disabled:opacity-30 cursor-pointer"
                 title="Halaman berikutnya"
               >
                 <ChevronRight size={13} />
@@ -61,7 +61,7 @@ export default function RecentTransactionsPanel() {
       }
     >
       {isLoading ? (
-        <div className="py-12 text-center text-xs text-[#a89a8a]">
+        <div className="py-12 text-center text-xs text-slate-400">
           Memuat riwayat transaksi...
         </div>
       ) : transactions.length === 0 ? (
@@ -85,38 +85,38 @@ export default function RecentTransactionsPanel() {
             return (
               <div
                 key={tx.id}
-                className="flex items-center justify-between rounded-lg border border-[#2b2119]/40 bg-[#14100a] p-2 text-xs transition-colors hover:border-[#2b2119]"
+                className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-2.5 text-xs transition-colors hover:bg-[var(--glass-bg-hover)]"
               >
                 <div className="flex items-center gap-2.5">
                   <div
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-bold flex-shrink-0 ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-extrabold flex-shrink-0 border ${
                       isBuy
-                        ? "border border-[#5fae9d]/30 bg-[#5fae9d]/10 text-[#5fae9d]"
-                        : "border border-[#e8a33d]/30 bg-[#e8a33d]/10 text-[#e8a33d]"
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                        : "border-rose-500/30 bg-rose-500/10 text-rose-400"
                     }`}
                   >
                     {isBuy ? "B" : "S"}
                   </div>
                   <div>
-                    <p className="font-semibold text-[#f0c896] leading-snug">
+                    <p className="font-bold text-[var(--text-h)] leading-snug">
                       {isBuy ? "Beli" : "Jual"} {symbol}
                     </p>
-                    <p className="text-[10px] text-[#a89a8a]">
+                    <p className="text-[10px] text-slate-400 font-medium">
                       {formatDate(tx.transactionDate)} · {qty.toLocaleString("id-ID", { maximumFractionDigits: 6 })} unit
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <span
-                    className={`font-semibold ${
-                      !isBuy ? "text-[#5fae9d]" : "text-[#f0c896]"
+                    className={`font-black ${
+                      !isBuy ? "text-emerald-400" : "text-[var(--text-h)]"
                     }`}
                   >
                     {!isBuy ? "+" : "-"}
                     {formatIDRCompact(totalValue)}
                   </span>
                   {fee > 0 && (
-                    <p className="text-[9px] text-[#a89a8a]">Fee: {formatIDRCompact(fee)}</p>
+                    <p className="text-[9px] text-slate-500 font-medium">Fee: {formatIDRCompact(fee)}</p>
                   )}
                 </div>
               </div>

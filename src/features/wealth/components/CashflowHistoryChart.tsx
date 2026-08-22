@@ -62,12 +62,12 @@ export default function CashflowHistoryChart({
         </div>
       ) : (
         <>
-          <div className="mb-4 flex items-center justify-end gap-4 text-xs text-[#a89a8a]">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#5fae9d]" /> Total Aset
+          <div className="mb-3 flex items-center justify-end gap-4 text-xs">
+            <span className="flex items-center gap-1.5 font-bold text-sky-400">
+              <span className="h-2.5 w-2.5 rounded-full bg-sky-400" /> Total Aset
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#c23417]" /> Total Liabilitas
+            <span className="flex items-center gap-1.5 font-bold text-rose-400">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /> Total Liabilitas
             </span>
           </div>
           <ResponsiveContainer width="100%" height={210}>
@@ -76,24 +76,26 @@ export default function CashflowHistoryChart({
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#a89a8a", fontSize: 11 }}
+                tick={{ fill: "#94a3b8", fontSize: 11 }}
               />
               <YAxis hide />
               <RechartTooltip
-                cursor={{ fill: "transparent" }}
+                cursor={{ fill: "rgba(255,255,255,0.05)" }}
                 contentStyle={{
-                  background: "#1c1710",
-                  border: "1px solid #2b2119",
-                  borderRadius: 8,
-                  color: "#f0c896",
+                  background: "rgba(15, 23, 42, 0.95)",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  borderRadius: 12,
+                  color: "#ffffff",
                   fontSize: 12,
+                  backdropFilter: "blur(12px)",
                 }}
-                formatter={(v: number | string | undefined) =>
-                  typeof v === "number" ? formatIDRCompact(v) : "Rp —"
-                }
+                formatter={(v: any, name: any) => [
+                  typeof v === "number" ? formatIDRCompact(v) : "Rp —",
+                  name || "Nominal",
+                ]}
               />
-              <Bar name="Total Aset" dataKey="income" radius={[4, 4, 0, 0]} fill="#5fae9d" />
-              <Bar name="Total Liabilitas" dataKey="expense" radius={[4, 4, 0, 0]} fill="#c23417" />
+              <Bar name="Total Aset" dataKey="income" radius={[6, 6, 0, 0]} fill="#38bdf8" />
+              <Bar name="Total Liabilitas" dataKey="expense" radius={[6, 6, 0, 0]} fill="#f43f5e" />
             </BarChart>
           </ResponsiveContainer>
         </>

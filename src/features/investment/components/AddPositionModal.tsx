@@ -231,20 +231,20 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
     <Modal
       open={open}
       onClose={onClose}
-      title="Tambah Posisi Investasi"
+      title="Tambah Aset / Posisi Baru"
       width="max-w-lg"
       footer={
         <>
           <button
             onClick={onClose}
-            className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary px-4 py-2 text-xs font-bold text-slate-300 cursor-pointer"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={createInstrument.isPending || createTx.isPending}
-            className="rounded-lg bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
             {createInstrument.isPending ? "Menyimpan..." : "Simpan Posisi"}
           </button>
@@ -258,7 +258,7 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
             <FormField label="Ticker / Symbol">
               <div className="relative">
                 <input
-                  className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs uppercase text-[#f0c896] placeholder-[#a89a8a]/50 outline-none focus:border-[#e8a33d]"
+                  className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs uppercase focus:outline-none"
                   placeholder="e.g. BBCA / BTC / AAPL"
                   value={symbol}
                   onChange={(e) => {
@@ -267,7 +267,7 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
                   }}
                   onFocus={() => setShowSuggestions(true)}
                 />
-                <Search size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a89a8a]" />
+                <Search size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
               </div>
             </FormField>
 
@@ -275,9 +275,9 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
             {showSuggestions && suggestions.length > 0 && (
               <div
                 data-lenis-prevent
-                className="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-xl border border-[#2b2119] bg-[#1c1710] p-1.5 shadow-2xl"
+                className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-48 overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-slate-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
               >
-                <p className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#a89a8a]">
+                <p className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
                   Pilih aset untuk auto-fill
                 </p>
                 {suggestions.map((item) => (
@@ -285,21 +285,21 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
                     key={`${item.type}-${item.symbol}`}
                     type="button"
                     onClick={() => handleSelectSuggestion(item)}
-                    className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-[#2b2119]"
+                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-white/10 cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded px-1 py-0.5 text-[8px] font-bold uppercase ${
+                        className={`rounded-md px-1.5 py-0.5 text-[8.5px] font-black uppercase ${
                           item.type === "crypto"
-                            ? "bg-[#e8a33d]/20 text-[#e8a33d]"
-                            : "bg-[#60a5fa]/20 text-[#60a5fa]"
+                            ? "bg-amber-500/20 text-amber-300"
+                            : "bg-sky-500/20 text-sky-300"
                         }`}
                       >
                         {item.type}
                       </span>
-                      <span className="font-bold text-[#f0c896]">{item.symbol}</span>
+                      <span className="font-bold text-[var(--text-h)]">{item.symbol}</span>
                     </div>
-                    <span className="max-w-[130px] truncate text-[10px] text-[#a89a8a]">
+                    <span className="max-w-[130px] truncate text-[10px] text-slate-400 font-medium">
                       {item.name}
                     </span>
                   </button>
@@ -310,12 +310,12 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
 
           <FormField label="Tipe Instrumen">
             <select
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
               value={type}
               onChange={(e) => setType(e.target.value as InstrumentType)}
             >
               {Object.entries(INSTRUMENT_TYPE_LABELS).map(([k, label]) => (
-                <option key={k} value={k} className="bg-[#1c1710]">
+                <option key={k} value={k} className="bg-slate-900 text-white">
                   {label}
                 </option>
               ))}
@@ -325,7 +325,7 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
 
         <FormField label="Nama Perusahaan / Aset">
           <input
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/50 outline-none focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
             placeholder="e.g. Bank Central Asia / Apple Inc / Bitcoin"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -333,14 +333,14 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
         </FormField>
 
         {/* Initial Transaction Toggle */}
-        <div className="mt-1 rounded-xl border border-[#2b2119] bg-[#14100a] p-3.5">
+        <div className="mt-1 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#f0c896]">Catat Transaksi Beli Awal</span>
+            <span className="text-xs font-bold text-[var(--text-h)]">Catat Transaksi Beli Awal</span>
             <input
               type="checkbox"
               checked={addInitialTx}
               onChange={(e) => setAddInitialTx(e.target.checked)}
-              className="accent-[#e8a33d]"
+              className="accent-sky-400 w-4 h-4 cursor-pointer"
             />
           </div>
 
@@ -349,18 +349,18 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
               <div className="grid grid-cols-2 gap-3">
                 <FormField label="Tipe Transaksi">
                   <select
-                    className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-1.5 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                    className="liquid-glass-input w-full rounded-xl px-3 py-1.5 text-xs focus:outline-none"
                     value={txType}
                     onChange={(e) => setTxType(e.target.value as TxType)}
                   >
-                    <option value="buy">Beli (Buy)</option>
-                    <option value="sell">Jual (Sell)</option>
+                    <option value="buy" className="bg-slate-900 text-white">Beli (Buy)</option>
+                    <option value="sell" className="bg-slate-900 text-white">Jual (Sell)</option>
                   </select>
                 </FormField>
                 <FormField label="Tanggal Transaksi">
                   <input
                     type="date"
-                    className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-1.5 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                    className="liquid-glass-input w-full rounded-xl px-3 py-1.5 text-xs focus:outline-none"
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
                   />
@@ -371,7 +371,7 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
                 <FormField label="Harga Beli Asset">
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-1.5 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                    className="liquid-glass-input w-full rounded-xl px-3 py-1.5 text-xs focus:outline-none"
                     placeholder="e.g. 10.000"
                     value={formatThousand(price)}
                     onChange={(e) => handlePriceInput(e.target.value)}
@@ -381,7 +381,7 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
                 <FormField label="Nominal Beli (Rp)">
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-1.5 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                    className="liquid-glass-input w-full rounded-xl px-3 py-1.5 text-xs focus:outline-none"
                     placeholder="e.g. 1.000.000"
                     value={formatThousand(nominal)}
                     onChange={(e) => handleNominalInput(e.target.value)}
@@ -394,19 +394,19 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
                   <div className="relative">
                     <input
                       type="text"
-                      className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-1.5 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                      className="liquid-glass-input w-full rounded-xl px-3 py-1.5 text-xs focus:outline-none"
                       placeholder="Nominal ÷ Harga Beli"
                       value={formatThousand(quantity)}
                       onChange={(e) => handleQuantityInput(e.target.value)}
                     />
-                    <Calculator size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a89a8a]" />
+                    <Calculator size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   </div>
                 </FormField>
 
                 <FormField label="Fee Transaksi (Rp)">
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-1.5 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                    className="liquid-glass-input w-full rounded-xl px-3 py-1.5 text-xs focus:outline-none"
                     placeholder="0"
                     value={formatThousand(fee)}
                     onChange={(e) => handleFeeInput(e.target.value)}
@@ -415,7 +415,7 @@ export default function AddPositionModal({ open, onClose, initialData }: AddPosi
               </div>
 
               {parseFloat(nominal) > 0 && parseFloat(price) > 0 && (
-                <div className="rounded-lg bg-[#e8a33d]/10 border border-[#e8a33d]/20 px-3 py-2 text-[11px] text-[#f0c896]">
+                <div className="rounded-xl bg-sky-500/15 border border-sky-500/30 px-3.5 py-2.5 text-[11px] text-slate-200">
                   💡 <strong>Kalkulasi:</strong> Beli seharga <strong>Rp {parseFloat(nominal).toLocaleString("id-ID")}</strong> di harga <strong>Rp {parseFloat(price).toLocaleString("id-ID")}</strong> = <strong>{parseFloat(quantity || "0").toLocaleString("id-ID", { maximumFractionDigits: 8 })} unit</strong>.
                 </div>
               )}

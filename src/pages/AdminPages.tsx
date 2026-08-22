@@ -1,6 +1,6 @@
 // src/pages/AdminPages.tsx
 import { useState } from "react";
-import { Download, Shield } from "lucide-react";
+import { Download } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ConfirmDeleteModal from "@/components/ConfirmDeleteModal";
 import { toast } from "@lib/toast";
@@ -22,7 +22,7 @@ import SystemHealthPanel from "@features/admin/components/SystemHealthPanel";
 export default function AdminPages() {
   const { user: currentUser } = useAuth();
 
-  const { data: users = [], isLoading: usersLoading } = useAdminUsersQuery();
+  const { data: users = [] } = useAdminUsersQuery();
   const { data: stats, isLoading: statsLoading } = useAdminStatsQuery();
 
   const updateUserMutation = useUpdateUserByAdminMutation();
@@ -74,7 +74,7 @@ export default function AdminPages() {
   };
 
   return (
-    <div className="min-h-full space-y-4 sm:space-y-6 bg-[#0d0a08] p-3.5 sm:p-6 lg:p-8">
+    <div className="min-h-full space-y-4 sm:space-y-6 bg-transparent p-3.5 sm:p-6 lg:p-8 text-[var(--text)]">
       {/* Header */}
       <PageHeader
         title="Admin Portal"
@@ -83,7 +83,7 @@ export default function AdminPages() {
           <button
             onClick={handleDownloadBackup}
             disabled={downloadBackupMutation.isPending}
-            className="flex items-center gap-1.5 rounded-lg bg-[#e8a33d] px-3.5 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50 shadow-md"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-black disabled:opacity-50 shadow-md"
           >
             <Download size={13} />
             {downloadBackupMutation.isPending ? "Mengekspor..." : "Backup Data (.json)"}

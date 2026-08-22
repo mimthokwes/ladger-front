@@ -34,23 +34,22 @@ export default function Modal({
   return (
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
-      style={{ backdropFilter: "blur(4px)", backgroundColor: "rgba(0,0,0,0.65)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 backdrop-blur-md bg-black/60"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         data-lenis-prevent
-        className={`relative flex max-h-[90vh] w-full flex-col ${width} rounded-2xl border border-[#2b2119] bg-[#1c1710] shadow-2xl overflow-hidden`}
-        style={{ animation: "slideUp 0.18s ease-out" }}
+        className={`liquid-glass-panel relative flex max-h-[90vh] w-full flex-col ${width} rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden`}
+        style={{ animation: "slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1)" }}
       >
         {/* Header (Fixed) */}
-        <div className="flex flex-shrink-0 items-center justify-between border-b border-[#2b2119] px-4 sm:px-6 py-3 sm:py-4">
-          <h2 className="text-xs sm:text-sm font-semibold text-[#f0c896] truncate pr-2">{title}</h2>
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-[var(--glass-border)] px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--glass-bg)]">
+          <h2 className="text-xs sm:text-sm font-bold text-[var(--text-h)] truncate pr-2">{title}</h2>
           <button
             onClick={onClose}
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-[var(--glass-bg-hover)] hover:text-[var(--text-h)]"
           >
             <X size={16} />
           </button>
@@ -61,7 +60,7 @@ export default function Modal({
 
         {/* Footer (Fixed) */}
         {footer && (
-          <div className="flex flex-shrink-0 items-center justify-end gap-2.5 sm:gap-3 border-t border-[#2b2119] bg-[#1c1710] px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex flex-shrink-0 items-center justify-end gap-2.5 sm:gap-3 border-t border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 sm:px-6 py-3 sm:py-4">
             {footer}
           </div>
         )}
@@ -69,10 +68,11 @@ export default function Modal({
 
       <style>{`
         @keyframes slideUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translateY(18px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
         }
       `}</style>
     </div>
   );
 }
+

@@ -32,6 +32,18 @@ export const authService = {
     }
   },
 
+  googleLogin: async (payload: { credential?: string; token?: string; email?: string; name?: string }): Promise<AuthResponse> => {
+    try {
+      const { data } = await axiosInstance.post<AuthResponse>(
+        "/auth/google",
+        payload
+      );
+      return data;
+    } catch (err) {
+      throw new Error(extractErrorMessage(err, "Gagal masuk dengan Google."), { cause: err });
+    }
+  },
+
   getMe: async (): Promise<AuthResponse> => {
     try {
       const { data } = await axiosInstance.get<AuthResponse>("/auth/me");

@@ -1,28 +1,34 @@
 // src/features/currency/components/CryptoQuoteWidget.tsx
 import { useState } from "react";
 import { useCryptoPriceQuery } from "@features/currency/hooks/useCurrencyQueries";
-import { formatIDR } from "@utils/format";
+import { formatCurrencyAuto } from "@utils/format";
+import { useSettings } from "@/context/SettingsContext";
 
 export default function CryptoQuoteWidget() {
+  const { primaryCurrency } = useSettings();
+  const isUsd = primaryCurrency === "USD";
   const [cryptoSymbol, setCryptoSymbol] = useState("BTC");
-  const { data: cryptoQuote, isLoading: loadingCrypto } = useCryptoPriceQuery(cryptoSymbol, "idr");
+  const { data: cryptoQuote, isLoading: loadingCrypto } = useCryptoPriceQuery(
+    cryptoSymbol,
+    isUsd ? "usd" : "idr"
+  );
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#2b2119] bg-[#14100a] p-4">
+    <div className="liquid-glass-panel flex flex-col gap-3.5 p-4 sm:p-5 rounded-2xl shadow-md">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#f0c896]">Cek Harga Crypto</span>
-        <span className="text-[10px] text-[#a89a8a]">CoinGecko</span>
+        <span className="text-xs font-bold text-[var(--text-h)]">Cek Harga Crypto</span>
+        <span className="text-[10px] text-slate-400 font-medium">CoinGecko ({primaryCurrency})</span>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         {["BTC", "ETH", "SOL", "BNB", "USDT"].map((c) => (
           <button
             key={c}
             onClick={() => setCryptoSymbol(c)}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
               cryptoSymbol === c
-                ? "border-[#e8a33d] bg-[#e8a33d]/10 text-[#e8a33d]"
-                : "border-[#2b2119] bg-[#1c1710] text-[#a89a8a] hover:text-[#f0c896]"
+                ? "border-sky-400/50 bg-sky-500/20 text-sky-400 shadow-sm"
+                : "border-[var(--glass-border)] bg-[var(--glass-bg)] text-slate-400 hover:text-[var(--text-h)] hover:bg-[var(--glass-bg-hover)]"
             }`}
           >
             {c}
@@ -30,25 +36,25 @@ export default function CryptoQuoteWidget() {
         ))}
       </div>
 
-      <div className="mt-2 rounded-lg border border-[#2b2119] bg-[#1c1710] p-3">
+      <div className="mt-1 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
         {loadingCrypto ? (
-          <p className="text-xs text-[#a89a8a]">Memuat quote crypto...</p>
+          <p className="text-xs text-slate-400">Memuat quote crypto...</p>
         ) : cryptoQuote ? (
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold text-[#f0c896]">
-                {cryptoQuote.symbol.toUpperCase()} / IDR
+              <span className="text-xs font-bold text-[var(--text-h)]">
+                {cryptoQuote.symbol.toUpperCase()} / {primaryCurrency}
               </span>
-              <p className="text-[10px] text-[#a89a8a]">24 Jam Terakhir</p>
+              <p className="text-[10px] text-slate-400 font-medium">24 Jam Terakhir</p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-bold text-[#f0c896]">
-                {formatIDR(cryptoQuote.price, true)}
+              <p className="text-sm font-black text-[var(--text-h)]">
+                {formatCurrencyAuto(cryptoQuote.price, isUsd, true)}
               </p>
               {cryptoQuote.change24h !== null && cryptoQuote.change24h !== undefined && (
                 <span
-                  className={`text-[10px] font-semibold ${
-                    cryptoQuote.change24h >= 0 ? "text-[#5fae9d]" : "text-[#c23417]"
+                  className={`text-[10px] font-bold ${
+                    cryptoQuote.change24h >= 0 ? "text-emerald-400" : "text-rose-400"
                   }`}
                 >
                   {cryptoQuote.change24h >= 0 ? "+" : ""}
@@ -58,7 +64,7 @@ export default function CryptoQuoteWidget() {
             </div>
           </div>
         ) : (
-          <p className="text-xs text-[#a89a8a]">Data crypto tidak tersedia saat ini.</p>
+          <p className="text-xs text-slate-400">Data crypto tidak tersedia saat ini.</p>
         )}
       </div>
     </div>

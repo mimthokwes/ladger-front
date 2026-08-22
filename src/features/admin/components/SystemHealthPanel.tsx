@@ -20,20 +20,20 @@ export default function SystemHealthPanel({
       <SectionPanel
         title="Backup & Ekspor Database"
         badge={
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-[#22c55e]">
+          <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
             <Database size={11} /> Ready
           </span>
         }
       >
         <div className="flex flex-col justify-between h-full space-y-3">
-          <p className="text-xs text-[#a89a8a]">
+          <p className="text-xs text-slate-400 leading-relaxed">
             Ekspor seluruh salinan data platform Ladger (pengguna, kategori aset, instrumen, riwayat transaksi, metadata vault, dan log kesehatan) dalam format terstruktur JSON.
           </p>
           <div className="pt-2">
             <button
               onClick={onDownloadBackup}
               disabled={isDownloadingBackup}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#e8a33d] py-2.5 px-4 text-xs font-semibold text-black transition-all hover:bg-[#d4922c] disabled:opacity-50 shadow-md"
+              className="liquid-glass-btn-primary flex w-full items-center justify-center gap-2 py-2.5 px-4 text-xs font-black text-white shadow-lg disabled:opacity-50 cursor-pointer"
             >
               <Download size={14} />
               {isDownloadingBackup ? "Membuat file backup..." : "Unduh Backup Database (.json)"}
@@ -46,36 +46,36 @@ export default function SystemHealthPanel({
       <SectionPanel
         title="Keamanan & Enkripsi"
         badge={
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-[#5fae9d]">
+          <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
             <ShieldCheck size={11} /> 100% Protected
           </span>
         }
       >
         <div className="space-y-2.5 text-xs">
-          <div className="flex items-center justify-between rounded-lg border border-[#2b2119] bg-[#14100a] p-2.5">
-            <span className="flex items-center gap-1.5 text-[#f0c896]">
-              <Lock size={12} className="text-[#5fae9d]" /> Vault At-Rest
+          <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-2.5 shadow-sm">
+            <span className="flex items-center gap-1.5 font-bold text-[var(--text-h)]">
+              <Lock size={13} className="text-teal-400" /> Vault At-Rest
             </span>
-            <span className="rounded bg-[#5fae9d]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#5fae9d]">
+            <span className="rounded-md border border-teal-500/30 bg-teal-500/15 px-2 py-0.5 text-[9.5px] font-bold text-teal-400">
               AES-256-GCM Active
             </span>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-[#2b2119] bg-[#14100a] p-2.5">
-            <span className="flex items-center gap-1.5 text-[#f0c896]">
-              <ShieldCheck size={12} className="text-[#e8a33d]" /> Auth Session
+          <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-2.5 shadow-sm">
+            <span className="flex items-center gap-1.5 font-bold text-[var(--text-h)]">
+              <ShieldCheck size={13} className="text-sky-400" /> Auth Session
             </span>
-            <span className="rounded bg-[#e8a33d]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
+            <span className="rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[9.5px] font-bold text-sky-400">
               HTTP-Only JWT Cookie
             </span>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-[#2b2119] bg-[#14100a] p-2.5">
-            <span className="flex items-center gap-1.5 text-[#f0c896]">
-              <Server size={12} className="text-[#60a5fa]" /> Cache Engine
+          <div className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-2.5 shadow-sm">
+            <span className="flex items-center gap-1.5 font-bold text-[var(--text-h)]">
+              <Server size={13} className="text-indigo-400" /> Cache Engine
             </span>
-            <span className="rounded bg-[#60a5fa]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#60a5fa]">
-              Redis In-Memory
+            <span className="rounded-md border border-indigo-500/30 bg-indigo-500/15 px-2 py-0.5 text-[9.5px] font-bold text-indigo-400">
+              In-Memory Cache
             </span>
           </div>
         </div>
@@ -85,27 +85,27 @@ export default function SystemHealthPanel({
       <SectionPanel
         title="Spesifikasi Runtime"
         badge={
-          <span className="text-[10px] text-[#a89a8a]">
+          <span className="text-[10.5px] font-bold text-slate-400">
             {stats?.system.platform || "Linux"}
           </span>
         }
       >
         <div className="space-y-2 text-xs">
-          <div className="flex justify-between border-b border-[#2b2119]/40 pb-1.5">
-            <span className="text-[#a89a8a]">Node Runtime</span>
-            <span className="font-semibold text-[#f0c896]">{stats?.system.nodeVersion || "Node.js"}</span>
+          <div className="flex justify-between border-b border-[var(--glass-border)] pb-1.5">
+            <span className="text-slate-400">Node Runtime</span>
+            <span className="font-bold text-[var(--text-h)]">{stats?.system.nodeVersion || "Node.js"}</span>
           </div>
-          <div className="flex justify-between border-b border-[#2b2119]/40 pb-1.5">
-            <span className="text-[#a89a8a]">Heap Memory Terpakai</span>
-            <span className="font-semibold text-[#f0c896]">{stats?.system.memoryUsageMB || 0} MB</span>
+          <div className="flex justify-between border-b border-[var(--glass-border)] pb-1.5">
+            <span className="text-slate-400">Heap Memory Terpakai</span>
+            <span className="font-bold text-[var(--text-h)]">{stats?.system.memoryUsageMB || 0} MB</span>
           </div>
-          <div className="flex justify-between border-b border-[#2b2119]/40 pb-1.5">
-            <span className="text-[#a89a8a]">RAM Server Bebas</span>
-            <span className="font-semibold text-[#5fae9d]">{stats?.system.freeMemoryMB || 0} MB</span>
+          <div className="flex justify-between border-b border-[var(--glass-border)] pb-1.5">
+            <span className="text-slate-400">RAM Server Bebas</span>
+            <span className="font-black text-emerald-400">{stats?.system.freeMemoryMB || 0} MB</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#a89a8a]">Total RAM Server</span>
-            <span className="font-semibold text-[#f0c896]">{stats?.system.totalMemoryMB || 0} MB</span>
+            <span className="text-slate-400">Total RAM Server</span>
+            <span className="font-bold text-[var(--text-h)]">{stats?.system.totalMemoryMB || 0} MB</span>
           </div>
         </div>
       </SectionPanel>

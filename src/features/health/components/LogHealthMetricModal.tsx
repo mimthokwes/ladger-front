@@ -62,14 +62,14 @@ export default function LogHealthMetricModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary px-4 py-2 text-xs font-bold text-slate-300 cursor-pointer"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={createLogMutation.isPending}
-            className="rounded-lg bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
             {createLogMutation.isPending ? "Menyimpan..." : "Simpan Timbangan"}
           </button>
@@ -80,8 +80,8 @@ export default function LogHealthMetricModal({
         {/* Berat Badan & Tanggal */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">
-              Berat Badan (kg) <span className="text-[#c23417]">*</span>
+            <label className="text-xs font-bold text-slate-400">
+              Berat Badan (kg) <span className="text-rose-400">*</span>
             </label>
             <input
               type="number"
@@ -90,17 +90,17 @@ export default function LogHealthMetricModal({
               value={weightKg}
               onChange={(e) => setWeightKg(Number(e.target.value))}
               placeholder="Contoh: 68.2"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Tanggal Timbang</label>
+            <label className="text-xs font-bold text-slate-400">Tanggal Timbang</label>
             <input
               type="date"
               value={loggedAt}
               onChange={(e) => setLoggedAt(e.target.value)}
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
         </div>
@@ -108,37 +108,37 @@ export default function LogHealthMetricModal({
         {/* Tekanan Darah & Detak Jantung (Opsional) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Tekanan Darah (Opsional)</label>
+            <label className="text-xs font-bold text-slate-400">Tekanan Darah (Opsional)</label>
             <input
               type="text"
               value={bloodPressure}
               onChange={(e) => setBloodPressure(e.target.value)}
               placeholder="Contoh: 120/80"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Detak Jantung (bpm)</label>
+            <label className="text-xs font-bold text-slate-400">Detak Jantung (bpm)</label>
             <input
               type="number"
               value={heartRate}
               onChange={(e) => setHeartRate(e.target.value)}
               placeholder="Contoh: 72"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
         </div>
 
         {/* Notes */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-[#a89a8a]">Catatan Kondisi / Pola Makan</label>
+          <label className="text-xs font-bold text-slate-400">Catatan Kondisi / Pola Makan</label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Contoh: Setelah olahraga pagi, puasa 12 jam..."
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 outline-none focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
           />
         </div>
       </form>

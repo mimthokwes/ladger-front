@@ -39,7 +39,7 @@ export default function EditAmountCell({ category }: EditAmountCellProps) {
         <input
           type="text"
           autoFocus
-          className="w-36 rounded border border-[#e8a33d] bg-[#14100a] px-2 py-0.5 text-right text-xs text-[#f0c896] outline-none"
+          className="w-36 rounded-lg border border-sky-400/50 bg-[var(--glass-bg)] px-2.5 py-0.5 text-right text-xs text-[var(--text-h)] outline-none shadow-sm"
           value={formatThousand(val)}
           onChange={(e) => setVal(parseThousand(e.target.value))}
           onKeyDown={(e) => {
@@ -49,14 +49,14 @@ export default function EditAmountCell({ category }: EditAmountCellProps) {
         />
         <button
           onClick={save}
-          className="text-[#5fae9d] transition-opacity hover:opacity-80"
+          className="text-emerald-400 transition-opacity hover:opacity-80 cursor-pointer"
           title="Simpan"
         >
           <Check size={14} />
         </button>
         <button
           onClick={() => setEditing(false)}
-          className="text-[#a89a8a] transition-opacity hover:opacity-80"
+          className="text-slate-400 transition-opacity hover:opacity-80 cursor-pointer"
           title="Batal"
         >
           <X size={14} />
@@ -71,10 +71,10 @@ export default function EditAmountCell({ category }: EditAmountCellProps) {
         setVal(String(category.currentAmount));
         setEditing(true);
       }}
-      className="group flex items-center gap-1.5 text-right text-xs font-semibold text-[#f0c896] transition-colors hover:text-[#e8a33d]"
+      className="group flex items-center gap-1.5 text-right text-xs font-black text-[var(--text-h)] transition-colors hover:text-sky-400 cursor-pointer"
     >
       {formatIDR(category.currentAmount)}
-      <Pencil size={11} className="opacity-0 transition-opacity group-hover:opacity-70" />
+      <Pencil size={11} className="opacity-0 transition-opacity group-hover:opacity-70 text-slate-400" />
     </button>
   );
 }

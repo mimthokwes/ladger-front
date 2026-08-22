@@ -1,6 +1,6 @@
 // src/features/wealth/components/AssetDistributionPanel.tsx
 import { useMemo } from "react";
-import { PieChart, ArrowUpRight, Plus } from "lucide-react";
+import { PieChart, Plus } from "lucide-react";
 import SectionPanel from "@/components/SectionPanel";
 import EmptyState from "@/components/EmptyState";
 import { formatIDR } from "@utils/format";
@@ -52,9 +52,9 @@ export default function AssetDistributionPanel({
         amount: cashSum,
         percentage: (cashSum / baseAsset) * 100,
         count: cashCategories.length,
-        color: "bg-[#5fae9d]",
+        color: "bg-sky-400",
         badge: "Kas Lancar",
-        badgeColor: "text-[#5fae9d] bg-[#5fae9d]/10 border-[#5fae9d]/30",
+        badgeColor: "text-sky-400 bg-sky-500/10 border-sky-500/30",
       },
       {
         type: "investment",
@@ -62,9 +62,9 @@ export default function AssetDistributionPanel({
         amount: investSum,
         percentage: (investSum / baseAsset) * 100,
         count: investCategories.length,
-        color: "bg-[#e8a33d]",
+        color: "bg-indigo-400",
         badge: "Investasi",
-        badgeColor: "text-[#e8a33d] bg-[#e8a33d]/10 border-[#e8a33d]/30",
+        badgeColor: "text-indigo-400 bg-indigo-500/10 border-indigo-500/30",
       },
       {
         type: "property",
@@ -72,9 +72,9 @@ export default function AssetDistributionPanel({
         amount: propertySum,
         percentage: (propertySum / baseAsset) * 100,
         count: propertyCategories.length,
-        color: "bg-[#60a5fa]",
+        color: "bg-purple-400",
         badge: "Aset Tetap",
-        badgeColor: "text-[#60a5fa] bg-[#60a5fa]/10 border-[#60a5fa]/30",
+        badgeColor: "text-purple-400 bg-purple-500/10 border-purple-500/30",
       },
       {
         type: "receivable",
@@ -82,9 +82,9 @@ export default function AssetDistributionPanel({
         amount: receivableSum,
         percentage: (receivableSum / baseAsset) * 100,
         count: receivableCategories.length,
-        color: "bg-[#a78bfa]",
+        color: "bg-teal-400",
         badge: "Piutang",
-        badgeColor: "text-[#a78bfa] bg-[#a78bfa]/10 border-[#a78bfa]/30",
+        badgeColor: "text-teal-400 bg-teal-500/10 border-teal-500/30",
       },
       {
         type: "liability",
@@ -92,9 +92,9 @@ export default function AssetDistributionPanel({
         amount: liabilitySum,
         percentage: totalAssets > 0 ? (liabilitySum / totalAssets) * 100 : 0,
         count: liabilityCategories.length,
-        color: "bg-[#c23417]",
+        color: "bg-rose-400",
         badge: "Kewajiban",
-        badgeColor: "text-[#c23417] bg-[#c23417]/10 border-[#c23417]/30",
+        badgeColor: "text-rose-400 bg-rose-500/10 border-rose-500/30",
       },
     ];
 
@@ -108,9 +108,9 @@ export default function AssetDistributionPanel({
         onOpenAddCategory && (
           <button
             onClick={onOpenAddCategory}
-            className="flex items-center gap-1 text-[11px] font-medium text-[#e8a33d] transition-opacity hover:opacity-80"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white shadow-md cursor-pointer"
           >
-            <Plus size={12} /> Tambah Kategori
+            <Plus size={13} /> Tambah Kategori
           </button>
         )
       }
@@ -124,7 +124,7 @@ export default function AssetDistributionPanel({
             onOpenAddCategory && (
               <button
                 onClick={onOpenAddCategory}
-                className="mt-2 rounded-lg bg-[#e8a33d] px-3 py-1.5 text-xs font-semibold text-black"
+                className="liquid-glass-btn-primary mt-2 flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white shadow-md cursor-pointer"
               >
                 Tambah Kategori Pertama
               </button>
@@ -135,7 +135,7 @@ export default function AssetDistributionPanel({
         <div className="space-y-4">
           {/* Multi-segment Distribution Bar */}
           {totalAssets > 0 && (
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#1c1710] p-0.5">
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] p-0.5">
               {groups
                 .filter((g) => g.type !== "liability" && g.amount > 0)
                 .map((g) => (
@@ -153,36 +153,36 @@ export default function AssetDistributionPanel({
           <div data-lenis-prevent className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-[#2b2119] pb-2 text-left text-[10px] uppercase tracking-wider text-[#a89a8a]">
-                  <th className="pb-2 font-normal">Kategori Alokasi</th>
-                  <th className="pb-2 text-right font-normal">Jumlah Nilai</th>
-                  <th className="pb-2 text-right font-normal">% Aset</th>
-                  <th className="pb-2 text-right font-normal">Status</th>
+                <tr className="border-b border-[var(--glass-border)] pb-2 text-left text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                  <th className="pb-2.5">Kategori Alokasi</th>
+                  <th className="pb-2.5 text-right">Jumlah Nilai</th>
+                  <th className="pb-2.5 text-right">% Aset</th>
+                  <th className="pb-2.5 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2b2119]/40">
+              <tbody className="divide-y divide-[var(--glass-border)]/50">
                 {groups.map((group) => (
-                  <tr key={group.type} className="hover:bg-[#14100a]/40 transition-colors">
+                  <tr key={group.type} className="hover:bg-[var(--glass-bg-hover)] transition-colors">
                     <td className="py-2.5">
                       <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full ${group.color}`} />
+                        <span className={`h-2.5 w-2.5 rounded-full ${group.color}`} />
                         <div>
-                          <p className="font-semibold text-[#f0c896]">{group.label}</p>
-                          <p className="text-[10px] text-[#a89a8a]">{group.count} item terdaftar</p>
+                          <p className="font-bold text-[var(--text-h)]">{group.label}</p>
+                          <p className="text-[10px] text-slate-400 font-medium">{group.count} item terdaftar</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-2.5 text-right font-medium text-[#f0c896]">
+                    <td className="py-2.5 text-right font-black text-[var(--text-h)]">
                       {formatIDR(group.amount)}
                     </td>
-                    <td className="py-2.5 text-right font-semibold text-[#a89a8a]">
+                    <td className="py-2.5 text-right font-bold text-slate-400">
                       {group.type === "liability"
                         ? `${group.percentage.toFixed(1)}% rasio utang`
                         : `${group.percentage.toFixed(1)}%`}
                     </td>
                     <td className="py-2.5 text-right">
                       <span
-                        className={`inline-block rounded border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${group.badgeColor}`}
+                        className={`inline-block rounded-md border px-2 py-0.5 text-[9px] font-bold ${group.badgeColor}`}
                       >
                         {group.badge}
                       </span>

@@ -1,5 +1,5 @@
 // src/features/investment/components/InvestmentStatRow.tsx
-import { ArrowUpRight, ArrowDownRight, Layers, Wallet, TrendingUp } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from "lucide-react";
 import StatCard from "@/components/StatCard";
 import { formatIDRCompact, formatPercent } from "@utils/format";
 
@@ -26,7 +26,7 @@ export default function InvestmentStatRow({
         label="Portfolio Value"
         value={formatIDRCompact(totalPortfolioValue)}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-[#e8a33d]">
+          <span className="flex items-center gap-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-sky-400">
             <Wallet size={10} /> Nilai Pasar
           </span>
         }
@@ -36,7 +36,7 @@ export default function InvestmentStatRow({
         label="Invested Cost"
         value={formatIDRCompact(totalInvestedCost)}
         badge={
-          <span className="rounded bg-[#a89a8a]/15 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-[#a89a8a]">
+          <span className="rounded bg-slate-500/15 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-slate-400">
             Modal Pokok
           </span>
         }
@@ -45,7 +45,7 @@ export default function InvestmentStatRow({
       <StatCard
         label="Unrealised P&L"
         value={
-          <span className={isGainPositive ? "text-[#5fae9d]" : "text-[#c23417]"}>
+          <span className={isGainPositive ? "text-emerald-400" : "text-rose-400"}>
             {isGainPositive ? "+" : ""}
             {formatIDRCompact(unrealizedGain)}
           </span>
@@ -54,8 +54,8 @@ export default function InvestmentStatRow({
           <span
             className={`flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium ${
               isGainPositive
-                ? "bg-[#5fae9d]/15 text-[#5fae9d]"
-                : "bg-[#c23417]/15 text-[#c23417]"
+                ? "bg-emerald-500/15 text-emerald-400"
+                : "bg-rose-500/15 text-rose-400"
             }`}
           >
             {isGainPositive ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}

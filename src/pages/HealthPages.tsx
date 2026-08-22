@@ -1,6 +1,6 @@
 // src/pages/HealthPages.tsx
 import { useState } from "react";
-import { HeartPulse, Plus, Scale } from "lucide-react";
+import { Plus, Scale } from "lucide-react";
 
 import PageHeader from "@/components/PageHeader";
 import ConfirmDeleteModal from "@/components/ConfirmDeleteModal";
@@ -27,7 +27,7 @@ import AddObligationModal from "@features/health/components/AddObligationModal";
 export default function HealthPages() {
   const { data: userData } = useMeQuery();
   const { data: profile, isLoading: isProfileLoading } = useHealthProfileQuery();
-  const { data: logs = [], isLoading: isLogsLoading } = useHealthLogsQuery();
+  const { data: logs = [] } = useHealthLogsQuery();
   const { data: obligations = [], isLoading: isObligationsLoading } = useHealthObligationsQuery();
 
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -51,7 +51,7 @@ export default function HealthPages() {
   const userName = userData?.user.name || "Pengguna";
 
   return (
-    <div className="min-h-full space-y-4 sm:space-y-6 bg-[#0d0a08] p-3.5 sm:p-6 lg:p-8">
+    <div className="min-h-full space-y-4 sm:space-y-6 bg-transparent p-3.5 sm:p-6 lg:p-8 text-[var(--text)]">
       {/* Page Header */}
       <PageHeader
         title="Health & Wellness"
@@ -60,14 +60,14 @@ export default function HealthPages() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setLogWeightOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-1.5 text-xs text-[#f0c896] transition-colors hover:border-[#e8a33d]"
+              className="liquid-glass-btn-secondary flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-[var(--text-h)] shadow-sm"
             >
-              <Scale size={13} className="text-[#e8a33d]" />
+              <Scale size={13} className="text-[var(--accent)]" />
               Catat Timbangan
             </button>
             <button
               onClick={() => setAddObligationOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-[#e8a33d] px-3.5 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c]"
+              className="liquid-glass-btn-primary flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-black shadow-md"
             >
               <Plus size={13} />
               Tambah Kewajiban
@@ -89,7 +89,7 @@ export default function HealthPages() {
       {profile ? (
         <HealthStatRow profile={profile} obligations={obligations} logs={logs} />
       ) : isProfileLoading ? (
-        <div className="h-28 rounded-2xl border border-[#2b2119] bg-[#14100a] animate-pulse" />
+        <div className="h-28 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] animate-pulse" />
       ) : null}
 
       {/* Primary Health Overview Grid: BMI Card & Profile Card */}

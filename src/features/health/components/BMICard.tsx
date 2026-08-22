@@ -1,5 +1,5 @@
 // src/features/health/components/BMICard.tsx
-import { Activity, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles, Scale } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, ShieldAlert, Scale } from "lucide-react";
 import type { BMIEvaluation } from "../types/health.types";
 
 interface BMICardProps {
@@ -25,31 +25,31 @@ export default function BMICard({
     switch (category) {
       case "underweight":
         return {
-          textColor: "text-[#60a5fa]",
-          bgColor: "bg-[#60a5fa]/15",
-          borderColor: "border-[#60a5fa]/40",
+          textColor: "text-sky-400",
+          bgColor: "bg-sky-500/15",
+          borderColor: "border-sky-500/40",
           icon: AlertTriangle,
         };
       case "normal":
         return {
-          textColor: "text-[#5fae9d]",
-          bgColor: "bg-[#5fae9d]/15",
-          borderColor: "border-[#5fae9d]/40",
+          textColor: "text-emerald-400",
+          bgColor: "bg-emerald-500/15",
+          borderColor: "border-emerald-500/40",
           icon: CheckCircle2,
         };
       case "overweight":
         return {
-          textColor: "text-[#e8a33d]",
-          bgColor: "bg-[#e8a33d]/15",
-          borderColor: "border-[#e8a33d]/40",
+          textColor: "text-amber-400",
+          bgColor: "bg-amber-500/15",
+          borderColor: "border-amber-500/40",
           icon: AlertTriangle,
         };
       case "obese":
       default:
         return {
-          textColor: "text-[#c23417]",
-          bgColor: "bg-[#c23417]/15",
-          borderColor: "border-[#c23417]/40",
+          textColor: "text-rose-400",
+          bgColor: "bg-rose-500/15",
+          borderColor: "border-rose-500/40",
           icon: ShieldAlert,
         };
     }
@@ -59,43 +59,43 @@ export default function BMICard({
   const StatusIcon = theme.icon;
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-[#2b2119] bg-[#1c1710] p-5 shadow-lg">
+    <div className="liquid-glass-card flex flex-col justify-between p-6 shadow-2xl">
       <div>
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity size={16} className="text-[#e8a33d]" />
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#a89a8a]">
+            <Activity size={16} className="text-sky-400" />
+            <span className="text-[10.5px] font-extrabold uppercase tracking-widest text-[var(--accent)]">
               Indeks Massa Tubuh (BMI)
             </span>
           </div>
 
           <span
-            className={`flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-bold ${theme.bgColor} ${theme.textColor} ${theme.borderColor}`}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-black ${theme.bgColor} ${theme.textColor} ${theme.borderColor}`}
           >
-            <StatusIcon size={12} />
+            <StatusIcon size={13} />
             {label}
           </span>
         </div>
 
         {/* Big BMI Display & Stats */}
-        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <div className="flex items-baseline gap-2">
               <span className={`text-3xl sm:text-4xl font-black ${theme.textColor}`}>{bmi}</span>
-              <span className="text-xs font-medium text-[#a89a8a]">kg/m²</span>
+              <span className="text-xs font-semibold text-slate-400">kg/m²</span>
             </div>
-            <p className="mt-1 text-xs text-[#a89a8a]">
-              Tinggi: <strong className="text-[#f0c896]">{heightCm} cm</strong> • Berat:{" "}
-              <strong className="text-[#f0c896]">{weightKg} kg</strong>
+            <p className="mt-1 text-xs text-slate-400">
+              Tinggi: <strong className="text-[var(--text-h)]">{heightCm} cm</strong> • Berat:{" "}
+              <strong className="text-[var(--text-h)]">{weightKg} kg</strong>
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#2b2119] bg-[#14100a] p-2.5 text-right">
-            <span className="text-[10px] uppercase font-semibold text-[#a89a8a]">
+          <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3 text-right shadow-sm">
+            <span className="text-[9.5px] uppercase font-bold text-slate-400 tracking-wider">
               Rentang Ideal Anda
             </span>
-            <p className="text-xs sm:text-sm font-bold text-[#5fae9d]">
+            <p className="text-xs sm:text-sm font-black text-emerald-400 mt-0.5">
               {idealWeightMin} - {idealWeightMax} kg
             </p>
           </div>
@@ -103,13 +103,13 @@ export default function BMICard({
 
         {/* Visual Gauge Bar */}
         <div className="mt-5 space-y-1.5">
-          <div className="relative h-3 w-full overflow-hidden rounded-full bg-[#14100a] p-0.5 border border-[#2b2119]">
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-[var(--glass-bg)] p-0.5 border border-[var(--glass-border)]">
             {/* Color spectrum gradients */}
             <div className="flex h-full w-full rounded-full overflow-hidden">
-              <div className="h-full w-[25%] bg-[#60a5fa]" title="Kurus (< 18.5)" />
-              <div className="h-full w-[35%] bg-[#5fae9d]" title="Normal (18.5 - 24.9)" />
-              <div className="h-full w-[20%] bg-[#e8a33d]" title="Overweight (25.0 - 29.9)" />
-              <div className="h-full w-[20%] bg-[#c23417]" title="Obesitas (>= 30.0)" />
+              <div className="h-full w-[25%] bg-sky-400" title="Kurus (< 18.5)" />
+              <div className="h-full w-[35%] bg-emerald-400" title="Normal (18.5 - 24.9)" />
+              <div className="h-full w-[20%] bg-amber-400" title="Overweight (25.0 - 29.9)" />
+              <div className="h-full w-[20%] bg-rose-400" title="Obesitas (>= 30.0)" />
             </div>
 
             {/* Marker Indicator */}
@@ -120,37 +120,37 @@ export default function BMICard({
           </div>
 
           {/* Gauge Labels */}
-          <div className="flex justify-between text-[9px] font-semibold text-[#a89a8a]">
-            <span className="text-[#60a5fa]">Kurus (&lt;18.5)</span>
-            <span className="text-[#5fae9d]">Ideal (18.5-24.9)</span>
-            <span className="text-[#e8a33d]">Overweight (25-29.9)</span>
-            <span className="text-[#c23417]">Obesitas (≥30)</span>
+          <div className="flex justify-between text-[9.5px] font-bold text-slate-400">
+            <span className="text-sky-400">Kurus (&lt;18.5)</span>
+            <span className="text-emerald-400">Ideal (18.5-24.9)</span>
+            <span className="text-amber-400">Overweight (25-29.9)</span>
+            <span className="text-rose-400">Obesitas (≥30)</span>
           </div>
         </div>
 
         {/* Warning / Status Card */}
         <div
-          className={`mt-4 flex items-start gap-3 rounded-xl border p-3 text-xs leading-relaxed ${
+          className={`mt-5 flex items-start gap-3 rounded-2xl border p-3.5 text-xs leading-relaxed shadow-sm ${
             isWarning
               ? `${theme.bgColor} ${theme.borderColor} ${theme.textColor}`
-              : "border-[#5fae9d]/30 bg-[#5fae9d]/10 text-[#5fae9d]"
+              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
           }`}
         >
-          <StatusIcon size={16} className="mt-0.5 flex-shrink-0" />
+          <StatusIcon size={17} className="mt-0.5 flex-shrink-0" />
           <div className="flex-1">
-            <p className="font-semibold">{isWarning ? "Peringatan BMI" : "Kondisi Tubuh Optimal"}</p>
-            <p className="mt-0.5 text-[11px] text-[#f0c896]/90">{warningMessage}</p>
+            <p className="font-bold">{isWarning ? "Peringatan BMI" : "Kondisi Tubuh Optimal"}</p>
+            <p className="mt-0.5 text-[11px] text-slate-300 leading-relaxed">{warningMessage}</p>
           </div>
         </div>
       </div>
 
       {/* Action Footer */}
       {onOpenLogWeight && (
-        <div className="mt-4 pt-3 border-t border-[#2b2119]/60 flex items-center justify-between">
-          <span className="text-[11px] text-[#a89a8a]">Ingin memperbarui timbangan hari ini?</span>
+        <div className="mt-5 pt-4 border-t border-[var(--glass-border)] flex items-center justify-between">
+          <span className="text-[11px] text-slate-400 font-medium">Ingin memperbarui timbangan hari ini?</span>
           <button
             onClick={onOpenLogWeight}
-            className="flex items-center gap-1 rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-1.5 text-xs font-semibold text-[#e8a33d] transition-colors hover:border-[#e8a33d] hover:bg-[#e8a33d]/10"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white shadow-md cursor-pointer"
           >
             <Scale size={13} /> Catat Timbangan
           </button>

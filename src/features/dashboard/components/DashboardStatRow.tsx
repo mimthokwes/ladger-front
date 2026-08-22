@@ -29,9 +29,9 @@ export default function DashboardStatRow({
   const bmiEval = healthProfile?.bmiEvaluation;
   const weightKg = healthProfile?.weightKg;
 
-  let bmiValueNode: React.ReactNode = <span className="text-[#a89a8a]">—</span>;
+  let bmiValueNode: React.ReactNode = <span className="text-slate-500">—</span>;
   let bmiBadgeNode: React.ReactNode = (
-    <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
+    <span className="flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-400">
       <HeartPulse size={11} /> Belum diisi
     </span>
   );
@@ -42,19 +42,19 @@ export default function DashboardStatRow({
     const isUnder = bmiEval.category === "underweight";
     const textColor = isWarning
       ? isUnder
-        ? "text-[#60a5fa]"
-        : "text-[#c23417]"
-      : "text-[#5fae9d]";
+        ? "text-sky-400"
+        : "text-rose-400"
+      : "text-emerald-400";
     const badgeColor = isWarning
       ? isUnder
-        ? "bg-[#60a5fa]/15 text-[#60a5fa]"
-        : "bg-[#c23417]/15 text-[#c23417]"
-      : "bg-[#5fae9d]/15 text-[#5fae9d]";
+        ? "border border-sky-500/30 bg-sky-500/15 text-sky-400"
+        : "border border-rose-500/30 bg-rose-500/15 text-rose-400"
+      : "border border-emerald-500/30 bg-emerald-500/15 text-emerald-400";
 
     bmiValueNode = <span className={textColor}>{bmiEval.bmi} BMI</span>;
     bmiBadgeNode = (
       <span
-        className={`flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${badgeColor}`}
+        className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ${badgeColor}`}
       >
         <HeartPulse size={11} /> {bmiEval.label}
       </span>
@@ -69,7 +69,7 @@ export default function DashboardStatRow({
         label="Net Worth"
         value={formatIDRCompact(netWorth)}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#5fae9d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#5fae9d]">
+          <span className="flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
             <Wallet size={11} /> Real-time
           </span>
         }
@@ -81,7 +81,7 @@ export default function DashboardStatRow({
         label="Liquid Cash"
         value={formatIDRCompact(liquidCash)}
         badge={
-          <span className="rounded bg-[#5fae9d]/10 px-2 py-0.5 text-[10px] font-medium text-[#5fae9d]">
+          <span className="rounded-md border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-400">
             {cashCount} akun aktif
           </span>
         }
@@ -93,7 +93,7 @@ export default function DashboardStatRow({
         label="Investasi & Posisi"
         value={`${instrumentsCount} Instrumen`}
         badge={
-          <span className="flex items-center gap-1 rounded bg-[#e8a33d]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e8a33d]">
+          <span className="flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-400">
             <TrendingUp size={11} /> Saham & Crypto
           </span>
         }

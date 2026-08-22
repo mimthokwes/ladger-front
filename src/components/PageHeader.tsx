@@ -34,18 +34,18 @@ export default function PageHeader({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Clean Top Utility Bar */}
-      <div className="flex items-center justify-between gap-4 border-b border-[#2b2119]/50 pb-4">
+      {/* Clean Top Utility Bar with Glass Accent */}
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#f0c896]">{title}</h1>
-          {subtitle && <p className="text-xs text-[#a89a8a] mt-0.5">{subtitle}</p>}
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text-h)]">{title}</h1>
+          {subtitle && <p className="text-xs text-neutral-400 mt-0.5">{subtitle}</p>}
         </div>
 
         <div className="flex items-center gap-3">
           {action}
 
           {timeStr && (
-            <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-1.5 text-xs text-[#a89a8a]">
+            <div className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent)] shadow-sm backdrop-blur-md">
               <span>{timeStr}</span>
             </div>
           )}
@@ -54,3 +54,4 @@ export default function PageHeader({
     </div>
   );
 }
+

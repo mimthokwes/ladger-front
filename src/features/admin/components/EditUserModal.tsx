@@ -54,7 +54,7 @@ export default function EditUserModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-1 rounded-lg border border-[#2b2119] px-3.5 py-1.5 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold text-slate-300 cursor-pointer"
           >
             <X size={13} /> Batal
           </button>
@@ -62,7 +62,7 @@ export default function EditUserModal({
             type="submit"
             form="edit-user-form"
             disabled={isLoading || !name.trim()}
-            className="flex items-center gap-1.5 rounded-lg bg-[#e8a33d] px-4 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 px-4 py-1.5 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
             <Check size={13} />
             {isLoading ? "Menyimpan..." : "Simpan Perubahan"}
@@ -72,39 +72,39 @@ export default function EditUserModal({
     >
       <form id="edit-user-form" onSubmit={handleSubmit} className="space-y-4 text-xs">
         {/* User Info Header */}
-        <div className="flex items-center gap-3 rounded-xl border border-[#2b2119] bg-[#14100a] p-3">
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-[#2b2119] bg-[#1c1710] text-[#e8a33d]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
             <UserCog size={20} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#f0c896] truncate">{user.name}</p>
-            <p className="text-[11px] text-[#a89a8a] truncate">{user.email}</p>
+            <p className="text-xs font-bold text-[var(--text-h)] truncate">{user.name}</p>
+            <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
           </div>
         </div>
 
         {/* Name Input */}
         <div>
-          <label className="mb-1 block font-medium text-[#f0c896]">Nama Lengkap</label>
+          <label className="mb-1 block font-bold text-slate-400">Nama Lengkap</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] focus:border-[#e8a33d] focus:outline-none"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             required
           />
         </div>
 
         {/* Role Selection */}
         <div>
-          <label className="mb-1 block font-medium text-[#f0c896]">Hak Akses / Role</label>
+          <label className="mb-1 block font-bold text-slate-400">Hak Akses / Role</label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setRole("user")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg border p-2.5 transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2.5 transition-all cursor-pointer ${
                 role === "user"
-                  ? "border-[#5fae9d] bg-[#5fae9d]/10 text-[#5fae9d] font-semibold"
-                  : "border-[#2b2119] bg-[#14100a] text-[#a89a8a] hover:border-[#2b2119]/80"
+                  ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-400 font-bold shadow-sm"
+                  : "border-[var(--glass-border)] bg-[var(--glass-bg)] text-slate-400 hover:text-[var(--text-h)]"
               }`}
             >
               Standard User
@@ -112,25 +112,25 @@ export default function EditUserModal({
             <button
               type="button"
               onClick={() => setRole("admin")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg border p-2.5 transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2.5 transition-all cursor-pointer ${
                 role === "admin"
-                  ? "border-[#e8a33d] bg-[#e8a33d]/10 text-[#e8a33d] font-semibold"
-                  : "border-[#2b2119] bg-[#14100a] text-[#a89a8a] hover:border-[#2b2119]/80"
+                  ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-400 font-bold shadow-sm"
+                  : "border-[var(--glass-border)] bg-[var(--glass-bg)] text-slate-400 hover:text-[var(--text-h)]"
               }`}
             >
-              <Shield size={12} />
+              <Shield size={13} />
               Admin
             </button>
           </div>
         </div>
 
         {/* Password Reset (Optional) */}
-        <div className="rounded-xl border border-[#2b2119]/60 bg-[#14100a]/60 p-3 space-y-1.5">
-          <label className="flex items-center gap-1.5 font-medium text-[#f0c896]">
-            <KeyRound size={13} className="text-[#e8a33d]" />
+        <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 space-y-2 shadow-sm">
+          <label className="flex items-center gap-1.5 font-bold text-[var(--text-h)]">
+            <KeyRound size={14} className="text-sky-400" />
             Reset Password (Opsional)
           </label>
-          <p className="text-[10px] text-[#a89a8a]">
+          <p className="text-[10.5px] text-slate-400 leading-relaxed">
             Kosongkan jika tidak ingin mengubah password akun pengguna ini.
           </p>
           <input
@@ -139,7 +139,7 @@ export default function EditUserModal({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             minLength={6}
-            className="w-full rounded-lg border border-[#2b2119] bg-[#1c1710] px-3 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 focus:border-[#e8a33d] focus:outline-none"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
           />
         </div>
       </form>

@@ -6,14 +6,14 @@ import EmptyState from "@/components/EmptyState";
 import { formatIDRCompact } from "@utils/format";
 
 const INSTRUMENT_COLORS = [
-  "#e8a33d",
-  "#5fae9d",
-  "#60a5fa",
-  "#a78bfa",
+  "#38bdf8",
+  "#818cf8",
+  "#34d399",
+  "#c084fc",
   "#f43f5e",
-  "#10b981",
-  "#3b82f6",
-  "#f59e0b",
+  "#2dd4bf",
+  "#60a5fa",
+  "#fbbf24",
 ];
 
 export interface InstrumentAllocationItem {
@@ -39,11 +39,11 @@ function CustomPieTooltip({ active, payload, total }: CustomTooltipProps) {
     const item = payload[0].payload;
     const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : "0";
     return (
-      <div className="relative z-50 rounded-xl border border-[#e8a33d]/40 bg-[#1c1710] px-3 py-1.5 shadow-2xl text-xs backdrop-blur-md">
-        <p className="font-bold text-[#f0c896]">
+      <div className="relative z-50 rounded-2xl border border-[var(--glass-border)] bg-slate-900/90 px-3.5 py-2 shadow-2xl text-xs backdrop-blur-md">
+        <p className="font-bold text-[var(--text-h)]">
           {item.symbol} {item.name ? `· ${item.name}` : ""}
         </p>
-        <p className="text-[11px] font-semibold text-[#e8a33d]">{pct}%</p>
+        <p className="text-[11px] font-black text-sky-400 mt-0.5">{pct}%</p>
       </div>
     );
   }
@@ -91,8 +91,8 @@ export default function InstrumentAllocationChart({
                     <Cell
                       key={`cell-${index}`}
                       fill={INSTRUMENT_COLORS[index % INSTRUMENT_COLORS.length]}
-                      stroke="#1c1710"
-                      strokeWidth={2}
+                      stroke="rgba(255,255,255,0.15)"
+                      strokeWidth={1.5}
                       className="cursor-pointer transition-opacity hover:opacity-80"
                     />
                   ))}
@@ -101,10 +101,10 @@ export default function InstrumentAllocationChart({
             </ResponsiveContainer>
             {/* Center Total Text */}
             <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
-              <span className="text-xs font-bold text-[#f0c896]">
+              <span className="text-xs font-black text-[var(--text-h)]">
                 {formatIDRCompact(totalValue)}
               </span>
-              <span className="text-[9px] uppercase tracking-wider text-[#a89a8a]">Portofolio</span>
+              <span className="text-[9.5px] uppercase tracking-wider text-slate-400 font-bold">Portofolio</span>
             </div>
           </div>
 
@@ -115,9 +115,9 @@ export default function InstrumentAllocationChart({
               return (
                 <div
                   key={item.symbol}
-                  className="flex items-center justify-between rounded-lg border border-[#2b2119]/40 bg-[#14100a] px-2.5 py-2 text-xs transition-colors hover:border-[#2b2119]"
+                  className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-2 text-xs transition-colors hover:bg-[var(--glass-bg-hover)] shadow-sm"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <span
                       className="h-2.5 w-2.5 rounded-full flex-shrink-0"
                       style={{
@@ -125,17 +125,17 @@ export default function InstrumentAllocationChart({
                       }}
                     />
                     <div>
-                      <p className="font-bold text-[#f0c896] leading-none">{item.symbol}</p>
-                      <p className="text-[10px] text-[#a89a8a] truncate max-w-[110px]">
+                      <p className="font-bold text-[var(--text-h)] leading-none">{item.symbol}</p>
+                      <p className="text-[10px] text-slate-400 truncate max-w-[110px] font-medium mt-0.5">
                         {item.name}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#f0c896] text-xs">
+                    <span className="font-bold text-[var(--text-h)] text-xs">
                       {formatIDRCompact(item.value)}
                     </span>
-                    <span className="rounded-md border border-[#e8a33d]/30 bg-[#e8a33d]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#e8a33d]">
+                    <span className="rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-black text-sky-400">
                       {pct}%
                     </span>
                   </div>

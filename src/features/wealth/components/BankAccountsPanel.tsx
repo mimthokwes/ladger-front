@@ -25,14 +25,14 @@ export default function BankAccountsPanel({
       action={
         <button
           onClick={onOpenAddCategory}
-          className="flex items-center gap-1 text-[11px] font-medium text-[#e8a33d] transition-opacity hover:opacity-80"
+          className="liquid-glass-btn-primary flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white shadow-md cursor-pointer"
         >
-          <Plus size={12} /> Tambah
+          <Plus size={13} /> Tambah
         </button>
       }
     >
       {loading ? (
-        <div className="py-8 text-center text-xs text-[#a89a8a]">Memuat kategori...</div>
+        <div className="py-8 text-center text-xs text-slate-400">Memuat kategori...</div>
       ) : assets.length === 0 ? (
         <EmptyState
           icon={Wallet}
@@ -44,9 +44,9 @@ export default function BankAccountsPanel({
           {assets.map((c) => (
             <CategoryRow key={c.id} category={c} totalReference={totalAssets} />
           ))}
-          <div className="mt-4 flex items-center justify-between border-t border-[#2b2119] pt-3">
-            <span className="text-xs font-semibold text-[#a89a8a]">Total Liquid & Assets</span>
-            <span className="text-sm font-bold text-[#5fae9d]">{formatIDR(totalAssets)}</span>
+          <div className="mt-4 flex items-center justify-between border-t border-[var(--glass-border)] pt-3">
+            <span className="text-xs font-bold text-slate-400">Total Liquid & Assets</span>
+            <span className="text-sm font-black text-emerald-400">{formatIDR(totalAssets)}</span>
           </div>
         </>
       )}

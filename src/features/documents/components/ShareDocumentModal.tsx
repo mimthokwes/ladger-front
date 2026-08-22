@@ -140,7 +140,7 @@ export default function ShareDocumentModal({
       footer={
         <button
           onClick={onClose}
-          className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+          className="liquid-glass-btn-secondary px-5 py-2 text-xs font-bold text-slate-300 cursor-pointer"
         >
           Tutup
         </button>
@@ -148,22 +148,22 @@ export default function ShareDocumentModal({
     >
       <div className="flex flex-col gap-4">
         {/* Document Info Header */}
-        <div className="flex items-center gap-3 rounded-xl border border-[#2b2119] bg-[#14100a] p-3">
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-[#2b2119] bg-[#1c1710] text-[#e8a33d]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
             <FileText size={20} />
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold text-[#f0c896] truncate">{doc.title}</h4>
-            <p className="text-[10px] text-[#a89a8a] truncate">{doc.originalFilename}</p>
-            <span className="mt-0.5 inline-block text-[9px] font-semibold text-[#5fae9d]">
+            <h4 className="text-xs font-bold text-[var(--text-h)] truncate">{doc.title}</h4>
+            <p className="text-[10.5px] text-slate-400 truncate">{doc.originalFilename}</p>
+            <span className="mt-0.5 inline-block text-[9.5px] font-bold text-teal-400">
               Kategori: {doc.category}
             </span>
           </div>
         </div>
 
         {/* Share Options Grid */}
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#a89a8a]">
+        <div className="space-y-2.5">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Pilih Saluran Berbagi
           </p>
 
@@ -171,32 +171,32 @@ export default function ShareDocumentModal({
             {/* WhatsApp */}
             <button
               onClick={handleShareWhatsApp}
-              className="flex items-center gap-2.5 rounded-xl border border-[#2b2119] bg-[#14100a] p-3 text-left transition-all hover:border-[#25D366]/50 hover:bg-[#25D366]/5 group"
+              className="flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 text-left transition-all hover:border-[#25D366]/50 hover:bg-[#25D366]/10 group cursor-pointer"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#25D366]/15 text-[#25D366] group-hover:scale-105 transition-transform">
-                <Send size={15} />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#25D366]/15 text-[#25D366] group-hover:scale-110 transition-transform">
+                <Send size={16} />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#f0c896] group-hover:text-[#25D366] transition-colors">
+                <p className="text-xs font-bold text-[var(--text-h)] group-hover:text-[#25D366] transition-colors">
                   WhatsApp
                 </p>
-                <p className="text-[10px] text-[#a89a8a]">Kirim pesan instan</p>
+                <p className="text-[10px] text-slate-400">Kirim pesan instan</p>
               </div>
             </button>
 
             {/* Email */}
             <button
               onClick={handleShareEmail}
-              className="flex items-center gap-2.5 rounded-xl border border-[#2b2119] bg-[#14100a] p-3 text-left transition-all hover:border-[#60a5fa]/50 hover:bg-[#60a5fa]/5 group"
+              className="flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 text-left transition-all hover:border-sky-400/50 hover:bg-sky-500/10 group cursor-pointer"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#60a5fa]/15 text-[#60a5fa] group-hover:scale-105 transition-transform">
-                <Mail size={15} />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 group-hover:scale-110 transition-transform">
+                <Mail size={16} />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#f0c896] group-hover:text-[#60a5fa] transition-colors">
+                <p className="text-xs font-bold text-[var(--text-h)] group-hover:text-sky-400 transition-colors">
                   Email
                 </p>
-                <p className="text-[10px] text-[#a89a8a]">Kirim via aplikasi email</p>
+                <p className="text-[10px] text-slate-400">Kirim via email</p>
               </div>
             </button>
 
@@ -204,45 +204,45 @@ export default function ShareDocumentModal({
             <button
               onClick={handleNativeShare}
               disabled={sharingNative}
-              className="flex items-center gap-2.5 rounded-xl border border-[#2b2119] bg-[#14100a] p-3 text-left transition-all hover:border-[#e8a33d]/50 hover:bg-[#e8a33d]/5 group disabled:opacity-50"
+              className="flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 text-left transition-all hover:border-indigo-400/50 hover:bg-indigo-500/10 group disabled:opacity-50 cursor-pointer"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e8a33d]/15 text-[#e8a33d] group-hover:scale-105 transition-transform">
-                <Share2 size={15} />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 group-hover:scale-110 transition-transform">
+                <Share2 size={16} />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#f0c896] group-hover:text-[#e8a33d] transition-colors">
-                  {sharingNative ? "Menyiapkan berkas..." : "Kirim Berkas Asli"}
+                <p className="text-xs font-bold text-[var(--text-h)] group-hover:text-indigo-400 transition-colors">
+                  {sharingNative ? "Menyiapkan..." : "Kirim Berkas"}
                 </p>
-                <p className="text-[10px] text-[#a89a8a]">AirDrop / Telegram / HP</p>
+                <p className="text-[10px] text-slate-400">AirDrop / Telegram</p>
               </div>
             </button>
 
             {/* Copy Summary Text */}
             <button
               onClick={handleCopyText}
-              className="flex items-center gap-2.5 rounded-xl border border-[#2b2119] bg-[#14100a] p-3 text-left transition-all hover:border-[#5fae9d]/50 hover:bg-[#5fae9d]/5 group"
+              className="flex items-center gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 text-left transition-all hover:border-teal-400/50 hover:bg-teal-500/10 group cursor-pointer"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5fae9d]/15 text-[#5fae9d] group-hover:scale-105 transition-transform">
-                {copied ? <Check size={15} /> : <Copy size={15} />}
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400 group-hover:scale-110 transition-transform">
+                {copied ? <Check size={16} /> : <Copy size={16} />}
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#f0c896] group-hover:text-[#5fae9d] transition-colors">
+                <p className="text-xs font-bold text-[var(--text-h)] group-hover:text-teal-400 transition-colors">
                   {copied ? "Disalin!" : "Salin Info"}
                 </p>
-                <p className="text-[10px] text-[#a89a8a]">Copy teks ke clipboard</p>
+                <p className="text-[10px] text-slate-400">Copy ringkasan teks</p>
               </div>
             </button>
           </div>
         </div>
 
         {/* Fallback Download Box */}
-        <div className="flex items-center justify-between rounded-xl border border-[#2b2119]/50 bg-[#1c1710]/50 p-2.5 text-xs">
-          <span className="text-[11px] text-[#a89a8a]">Ingin simpan berkas di perangkat?</span>
+        <div className="flex items-center justify-between rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3 text-xs">
+          <span className="text-[11px] text-slate-400 font-medium">Ingin simpan berkas di perangkat?</span>
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1 rounded-lg border border-[#2b2119] bg-[#14100a] px-2.5 py-1 text-[11px] font-medium text-[#f0c896] hover:border-[#e8a33d]"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white shadow-sm cursor-pointer"
           >
-            <Download size={12} /> Unduh File
+            <Download size={13} /> Unduh File
           </button>
         </div>
       </div>

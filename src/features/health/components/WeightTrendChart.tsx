@@ -76,32 +76,33 @@ export default function WeightTrendChart({ logs, onOpenLogModal }: WeightTrendCh
             <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#e8a33d" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#e8a33d" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <XAxis
                 dataKey="date"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#a89a8a", fontSize: 10 }}
+                tick={{ fill: "#94a3b8", fontSize: 10 }}
               />
               <YAxis
                 domain={["dataMin - 2", "dataMax + 2"]}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#a89a8a", fontSize: 10 }}
+                tick={{ fill: "#94a3b8", fontSize: 10 }}
               />
               <RechartTooltip
-                cursor={{ stroke: "#e8a33d", strokeWidth: 1, strokeDasharray: "3 3" }}
+                cursor={{ stroke: "#38bdf8", strokeWidth: 1, strokeDasharray: "3 3" }}
                 contentStyle={{
-                  background: "#1c1710",
-                  border: "1px solid #2b2119",
-                  borderRadius: 8,
-                  color: "#f0c896",
-                  fontSize: 11,
+                  background: "rgba(15, 23, 42, 0.95)",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  borderRadius: 12,
+                  color: "#ffffff",
+                  fontSize: 12,
+                  backdropFilter: "blur(12px)",
                 }}
-                formatter={(val: number | string | undefined, name: string | undefined) => [
+                formatter={(val: any, name: any) => [
                   name === "weight" ? `${val} kg` : `${val} kg/m²`,
                   name === "weight" ? "Berat Badan" : "BMI",
                 ]}
@@ -109,7 +110,7 @@ export default function WeightTrendChart({ logs, onOpenLogModal }: WeightTrendCh
               <Area
                 type="monotone"
                 dataKey="weight"
-                stroke="#e8a33d"
+                stroke="#38bdf8"
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#weightGrad)"

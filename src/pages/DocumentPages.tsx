@@ -105,7 +105,7 @@ export default function DocumentsPages() {
   };
 
   return (
-    <div className="min-h-full space-y-4 sm:space-y-6 bg-[#0d0a08] p-3.5 sm:p-6 lg:p-8">
+    <div className="min-h-full space-y-4 sm:space-y-6 bg-transparent p-3.5 sm:p-6 lg:p-8 text-[var(--text)]">
       {/* Page Header */}
       <PageHeader
         title="Documents"
@@ -113,7 +113,7 @@ export default function DocumentsPages() {
         action={
           <button
             onClick={() => setUploadOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-[#e8a33d] px-3.5 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c]"
+            className="liquid-glass-btn-primary flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-black shadow-md"
           >
             <Upload size={13} />
             Unggah Dokumen

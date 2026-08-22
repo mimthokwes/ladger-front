@@ -39,12 +39,12 @@ export default function RecentActivityTimeline() {
         id: `tx-${tx.id}`,
         icon: isBuy ? TrendingUp : ArrowDownRight,
         color: isBuy
-          ? "text-[#5fae9d] bg-[#5fae9d]/10 border-[#5fae9d]/30"
-          : "text-[#e8a33d] bg-[#e8a33d]/10 border-[#e8a33d]/30",
+          ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/30"
+          : "text-rose-400 bg-rose-500/10 border-rose-500/30",
         title: `${isBuy ? "Beli" : "Jual"} ${tx.instrument?.symbol || "Aset"} (${tx.quantity} unit)`,
         time: formatDate(tx.transactionDate),
         badge: `${isBuy ? "-" : "+"}${formatIDRCompact(total)}`,
-        badgeColor: isBuy ? "text-[#f0c896]" : "text-[#5fae9d]",
+        badgeColor: isBuy ? "text-[var(--text-h)] font-bold" : "text-emerald-400 font-bold",
         dateObj: new Date(tx.transactionDate),
       });
     }
@@ -54,11 +54,11 @@ export default function RecentActivityTimeline() {
       list.push({
         id: `doc-${doc.id}`,
         icon: FileText,
-        color: "text-[#60a5fa] bg-[#60a5fa]/10 border-[#60a5fa]/30",
+        color: "text-sky-400 bg-sky-500/10 border-sky-500/30",
         title: `Upload: ${doc.title}`,
         time: formatDate(doc.uploadedAt),
         badge: doc.category,
-        badgeColor: "text-[#60a5fa]",
+        badgeColor: "text-sky-400 font-bold",
         dateObj: new Date(doc.uploadedAt),
       });
     }
@@ -68,11 +68,11 @@ export default function RecentActivityTimeline() {
       list.push({
         id: `snap-${snap.id}`,
         icon: Camera,
-        color: "text-[#a78bfa] bg-[#a78bfa]/10 border-[#a78bfa]/30",
+        color: "text-purple-400 bg-purple-500/10 border-purple-500/30",
         title: "Catatan Snapshot Kekayaan",
         time: formatDate(snap.period),
         badge: formatIDRCompact(Number(snap.netWorth)),
-        badgeColor: "text-[#a78bfa]",
+        badgeColor: "text-purple-400 font-bold",
         dateObj: new Date(snap.period),
       });
     }
@@ -82,11 +82,11 @@ export default function RecentActivityTimeline() {
       list.push({
         id: `health-${log.id}`,
         icon: HeartPulse,
-        color: "text-[#ef4444] bg-[#ef4444]/10 border-[#ef4444]/30",
+        color: "text-rose-400 bg-rose-500/10 border-rose-500/30",
         title: `Log Timbangan: ${log.weightKg} kg`,
         time: formatDate(log.loggedAt),
         badge: `${log.bmi} BMI`,
-        badgeColor: "text-[#ef4444]",
+        badgeColor: "text-rose-400 font-bold",
         dateObj: new Date(log.loggedAt),
       });
     }
@@ -106,26 +106,26 @@ export default function RecentActivityTimeline() {
           />
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {activities.map((act) => {
             const Icon = act.icon;
             return (
               <div
                 key={act.id}
-                className="flex items-center justify-between rounded-lg border border-[#2b2119]/40 bg-[#14100a] p-3 text-xs transition-colors hover:border-[#2b2119]"
+                className="flex items-center justify-between rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3 text-xs transition-colors hover:bg-[var(--glass-bg-hover)]"
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg border ${act.color}`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl border ${act.color} shadow-sm`}
                   >
-                    <Icon size={14} />
+                    <Icon size={15} />
                   </div>
                   <div>
-                    <p className="font-semibold text-[#f0c896] line-clamp-1">{act.title}</p>
-                    <p className="text-[10px] text-[#a89a8a]">{act.time}</p>
+                    <p className="font-bold text-[var(--text-h)] line-clamp-1">{act.title}</p>
+                    <p className="text-[10.5px] text-slate-400 font-medium">{act.time}</p>
                   </div>
                 </div>
-                <span className={`font-semibold flex-shrink-0 ${act.badgeColor}`}>
+                <span className={`text-xs flex-shrink-0 ${act.badgeColor}`}>
                   {act.badge}
                 </span>
               </div>

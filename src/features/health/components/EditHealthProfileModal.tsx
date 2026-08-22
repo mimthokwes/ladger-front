@@ -81,14 +81,14 @@ export default function EditHealthProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary px-4 py-2 text-xs font-bold text-slate-300 cursor-pointer"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={updateProfileMutation.isPending}
-            className="rounded-lg bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
             {updateProfileMutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
           </button>
@@ -99,24 +99,24 @@ export default function EditHealthProfileModal({
         {/* Tanggal Lahir & Gender */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Tanggal Lahir</label>
+            <label className="text-xs font-bold text-slate-400">Tanggal Lahir</label>
             <input
               type="date"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Jenis Kelamin</label>
+            <label className="text-xs font-bold text-slate-400">Jenis Kelamin</label>
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             >
-              <option value="male">Laki-laki</option>
-              <option value="female">Perempuan</option>
+              <option value="male" className="bg-slate-900 text-white">Laki-laki</option>
+              <option value="female" className="bg-slate-900 text-white">Perempuan</option>
             </select>
           </div>
         </div>
@@ -124,84 +124,77 @@ export default function EditHealthProfileModal({
         {/* Golongan Darah & Target Berat */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Golongan Darah</label>
+            <label className="text-xs font-bold text-slate-400">Golongan Darah</label>
             <select
               value={bloodType}
               onChange={(e) => setBloodType(e.target.value)}
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             >
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="AB">AB</option>
-              <option value="O">O</option>
-              <option value="OTHER">Lainnya / Tidak Tahu</option>
+              <option value="A" className="bg-slate-900 text-white">A</option>
+              <option value="B" className="bg-slate-900 text-white">B</option>
+              <option value="AB" className="bg-slate-900 text-white">AB</option>
+              <option value="O" className="bg-slate-900 text-white">O</option>
+              <option value="OTHER" className="bg-slate-900 text-white">Lainnya / Tidak Tahu</option>
             </select>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Target Berat Badan (kg)</label>
+            <label className="text-xs font-bold text-slate-400">Target Berat Badan (kg)</label>
             <input
               type="number"
               step="0.1"
               value={targetWeightKg}
               onChange={(e) => setTargetWeightKg(e.target.value)}
-              placeholder="Contoh: 65"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 outline-none focus:border-[#e8a33d]"
+              placeholder="e.g. 68.0"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
         </div>
 
-        {/* Tinggi & Berat Saat Ini */}
+        {/* Tinggi & Berat Awal / Saat Ini */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Tinggi Badan (cm)</label>
+            <label className="text-xs font-bold text-slate-400">Tinggi Badan (cm)</label>
             <input
               type="number"
-              step="0.5"
-              required
               value={heightCm}
               onChange={(e) => setHeightCm(Number(e.target.value))}
-              placeholder="Contoh: 172"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-[#a89a8a]">Berat Badan Saat Ini (kg)</label>
+            <label className="text-xs font-bold text-slate-400">Berat Badan Saat Ini (kg)</label>
             <input
               type="number"
               step="0.1"
-              required
               value={weightKg}
               onChange={(e) => setWeightKg(Number(e.target.value))}
-              placeholder="Contoh: 68.5"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
             />
           </div>
         </div>
 
-        {/* Alergi & Catatan Medis */}
+        {/* Alergi */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-[#a89a8a]">
-            Alergi Makanan / Obat / Riwayat Medis
-          </label>
+          <label className="text-xs font-bold text-slate-400">Riwayat Alergi</label>
           <input
             type="text"
             value={allergies}
             onChange={(e) => setAllergies(e.target.value)}
             placeholder="Contoh: Alergi Seafood, Asma ringan..."
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 outline-none focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
           />
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-medium text-[#a89a8a]">Catatan Tambahan</label>
+          <label className="text-xs font-bold text-slate-400">Catatan Tambahan</label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Rencana diet, suplemen rutin, dsb..."
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3.5 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/40 outline-none focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
           />
         </div>
       </form>

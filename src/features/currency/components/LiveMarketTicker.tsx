@@ -7,6 +7,7 @@ import {
   useCryptoSymbolsQuery,
 } from "@features/currency/hooks/useCurrencyQueries";
 import { formatIDR, formatPercent, formatCurrencyAuto } from "@utils/format";
+import { useSettings } from "@/context/SettingsContext";
 
 interface TickerAsset {
   symbol: string;
@@ -33,7 +34,9 @@ const TICKER_ASSETS: TickerAsset[] = [
 
 function CryptoTickerItem({ symbol }: { symbol: string }) {
   const [imgError, setImgError] = useState(false);
-  const { data: quote } = useCryptoPriceQuery(symbol, "idr");
+  const { primaryCurrency } = useSettings();
+  const isUsd = primaryCurrency === "USD";
+  const { data: quote } = useCryptoPriceQuery(symbol, isUsd ? "usd" : "idr");
   const { data: cryptoSymbols = [] } = useCryptoSymbolsQuery();
 
   const logoUrl = useMemo(() => {
@@ -46,13 +49,13 @@ function CryptoTickerItem({ symbol }: { symbol: string }) {
   const isNegative = change24h !== null && change24h !== undefined && change24h < 0;
 
   const priceColor = isPositive
-    ? "text-[#5fae9d]"
+    ? "text-emerald-400"
     : isNegative
-    ? "text-[#c23417]"
-    : "text-[#f0c896]";
+    ? "text-rose-400"
+    : "text-[var(--text-h)]";
 
   return (
-    <div className="inline-flex h-full items-center gap-2.5 border-r border-[#2b2119] pl-3.5 pr-6 whitespace-nowrap">
+    <div className="inline-flex h-full items-center gap-2.5 border-r border-[var(--glass-border)] pl-3.5 pr-6 whitespace-nowrap">
       {/* Logo */}
       <div className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
         {logoUrl && !imgError ? (
@@ -63,28 +66,28 @@ function CryptoTickerItem({ symbol }: { symbol: string }) {
             className="h-4 w-4 rounded-full object-contain"
           />
         ) : (
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#e8a33d]/20 text-[8px] font-bold text-[#e8a33d]">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sky-500/20 text-[8px] font-bold text-sky-400">
             {symbol.slice(0, 1)}
           </span>
         )}
       </div>
 
       {/* Symbol */}
-      <span className="text-xs font-bold text-[#f0c896]">{symbol}</span>
+      <span className="text-xs font-black text-[var(--text-h)]">{symbol}</span>
 
       {/* Price (Public market price - always visible) */}
-      <span className={`text-xs font-semibold ${priceColor}`}>
-        {quote ? formatIDR(quote.price, true) : "..."}
+      <span className={`text-xs font-bold ${priceColor}`}>
+        {quote ? formatCurrencyAuto(quote.price, isUsd, true) : "..."}
       </span>
 
       {/* 24h Change with right breathing room */}
       {change24h !== null && change24h !== undefined && (
         <span
-          className={`inline-flex items-center gap-0.5 text-[10px] font-semibold ${
-            isPositive ? "text-[#5fae9d]" : "text-[#c23417]"
+          className={`inline-flex items-center gap-0.5 text-[10px] font-bold ${
+            isPositive ? "text-emerald-400" : "text-rose-400"
           }`}
         >
-          {isPositive ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+          {isPositive ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
           {formatPercent(change24h)}
         </span>
       )}
@@ -99,20 +102,21 @@ function StockTickerItem({ symbol }: { symbol: string }) {
   const change24h = quote?.changePercent24h;
   const isPositive = change24h !== null && change24h !== undefined && change24h >= 0;
   const isNegative = change24h !== null && change24h !== undefined && change24h < 0;
-  const isUsd = quote?.currency === "USD";
+  const isIndoStock = symbol.toUpperCase().endsWith(".JK") || quote?.currency === "IDR";
+  const isUsd = !isIndoStock && quote?.currency === "USD";
 
   const logoUrl =
     quote?.logoUrl ||
     `https://assets.parqet.com/logos/symbol/${symbol.replace(".JK", "")}?format=png`;
 
   const priceColor = isPositive
-    ? "text-[#5fae9d]"
+    ? "text-emerald-400"
     : isNegative
-    ? "text-[#c23417]"
-    : "text-[#f0c896]";
+    ? "text-rose-400"
+    : "text-[var(--text-h)]";
 
   return (
-    <div className="inline-flex h-full items-center gap-2.5 border-r border-[#2b2119] pl-3.5 pr-6 whitespace-nowrap">
+    <div className="inline-flex h-full items-center gap-2.5 border-r border-[var(--glass-border)] pl-3.5 pr-6 whitespace-nowrap">
       {/* Logo */}
       <div className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
         {logoUrl && !imgError ? (
@@ -123,28 +127,32 @@ function StockTickerItem({ symbol }: { symbol: string }) {
             className="h-4 w-4 rounded-full object-contain bg-white/10"
           />
         ) : (
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#60a5fa]/20 text-[8px] font-bold text-[#60a5fa]">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-500/20 text-[8px] font-bold text-indigo-400">
             {symbol.slice(0, 1)}
           </span>
         )}
       </div>
 
       {/* Symbol */}
-      <span className="text-xs font-bold text-[#f0c896]">{symbol}</span>
+      <span className="text-xs font-black text-[var(--text-h)]">{symbol}</span>
 
-      {/* Price (Public market price - always visible) */}
-      <span className={`text-xs font-semibold ${priceColor}`}>
-        {quote ? formatCurrencyAuto(quote.price, isUsd, true) : "..."}
+      {/* Price (Indo stocks always in IDR Rp, foreign in USD) */}
+      <span className={`text-xs font-bold ${priceColor}`}>
+        {quote
+          ? isIndoStock
+            ? formatIDR(quote.price, true, "IDR")
+            : formatCurrencyAuto(quote.price, isUsd, true)
+          : "..."}
       </span>
 
       {/* 24h Change with right breathing room */}
       {change24h !== null && change24h !== undefined && (
         <span
-          className={`inline-flex items-center gap-0.5 text-[10px] font-semibold ${
-            isPositive ? "text-[#5fae9d]" : "text-[#c23417]"
+          className={`inline-flex items-center gap-0.5 text-[10px] font-bold ${
+            isPositive ? "text-emerald-400" : "text-rose-400"
           }`}
         >
-          {isPositive ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+          {isPositive ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
           {formatPercent(change24h)}
         </span>
       )}
@@ -154,21 +162,21 @@ function StockTickerItem({ symbol }: { symbol: string }) {
 
 export default function LiveMarketTicker() {
   return (
-    <div className="relative flex h-10 w-full items-center overflow-hidden rounded-xl border border-[#2b2119] bg-[#14100a]">
+    <div className="liquid-glass-card relative flex h-10 w-full items-center overflow-hidden rounded-2xl shadow-md p-0">
       {/* Left Fixed Badge */}
-      <div className="z-20 flex h-full items-center gap-1.5 border-r border-[#2b2119] bg-[#1c1710] px-3 shadow-md flex-shrink-0">
+      <div className="z-20 flex h-full items-center gap-2 border-r border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 shadow-sm flex-shrink-0 backdrop-blur-md">
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5fae9d] opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5fae9d]" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
         </span>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#f0c896] whitespace-nowrap">
+        <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-h)] whitespace-nowrap">
           Live 24h
         </span>
       </div>
 
       {/* Left/Right Gradient Fades */}
-      <div className="pointer-events-none absolute left-20 top-0 bottom-0 z-10 w-6 bg-gradient-to-r from-[#14100a] to-transparent" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-10 bg-gradient-to-l from-[#14100a] to-transparent" />
+      <div className="pointer-events-none absolute left-24 top-0 bottom-0 z-10 w-8 bg-gradient-to-r from-[var(--glass-bg)] to-transparent" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-10 bg-gradient-to-l from-[var(--glass-bg)] to-transparent" />
 
       {/* Seamless Infinite Continuous Marquee Track */}
       <div className="flex h-full items-center overflow-hidden w-full select-none">

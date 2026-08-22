@@ -17,12 +17,12 @@ export default function SectionPanel({
   className = "",
 }: SectionPanelProps) {
   return (
-    <div className={`rounded-xl border border-[#2b2119] bg-[#1c1710] overflow-hidden ${className}`}>
+    <div className={`liquid-glass-panel rounded-2xl overflow-hidden ${className}`}>
       {(title || badge || action) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 pt-3.5 sm:pt-4 pb-2.5 sm:pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pt-3.5 sm:pt-4 pb-2.5 sm:pb-3 border-b border-[var(--glass-border)]/50">
           <div className="flex items-center gap-2">
             {title && (
-              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#a89a8a]">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[var(--accent)]">
                 {title}
               </span>
             )}
@@ -31,7 +31,8 @@ export default function SectionPanel({
           {action && <div className="flex items-center ml-auto max-w-full">{action}</div>}
         </div>
       )}
-      <div className="px-3.5 sm:px-5 pb-3.5 sm:pb-5">{children}</div>
+      <div className="px-4 sm:px-5 py-3.5 sm:py-5">{children}</div>
     </div>
   );
 }
+

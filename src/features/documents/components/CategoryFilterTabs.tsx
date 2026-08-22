@@ -21,16 +21,16 @@ export default function CategoryFilterTabs({
 }: CategoryFilterTabsProps) {
   return (
     <div data-lenis-prevent className="flex items-center gap-1.5 max-w-full overflow-x-auto pb-0.5 sm:pb-0">
-      <Filter size={11} className="text-[#a89a8a] flex-shrink-0 hidden xs:block" />
-      <div data-lenis-prevent className="flex items-center gap-0.5 sm:gap-1 rounded-lg border border-[#2b2119] bg-[#14100a] p-0.5 sm:p-1 flex-nowrap overflow-x-auto">
+      <Filter size={12} className="text-slate-400 flex-shrink-0 hidden xs:block" />
+      <div data-lenis-prevent className="flex items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] p-1 flex-nowrap overflow-x-auto">
         {DOCUMENT_CATEGORIES.map((cat) => (
           <button
             key={cat.value}
             onClick={() => onSelectCategory(cat.value)}
-            className={`whitespace-nowrap rounded-md px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-semibold transition-colors flex-shrink-0 ${
+            className={`whitespace-nowrap rounded-full px-3 py-1 text-[10px] sm:text-xs font-bold transition-all flex-shrink-0 cursor-pointer ${
               selectedCategory === cat.value
-                ? "bg-[#e8a33d] text-black"
-                : "text-[#a89a8a] hover:text-[#f0c896]"
+                ? "liquid-glass-btn-primary text-white shadow-sm"
+                : "text-slate-400 hover:text-[var(--text-h)]"
             }`}
           >
             {cat.label}

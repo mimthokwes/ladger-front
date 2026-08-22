@@ -18,36 +18,36 @@ export default function HealthProfileCard({
     profile;
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-[#2b2119] bg-[#1c1710] p-5 shadow-lg">
+    <div className="liquid-glass-card flex flex-col justify-between p-6 shadow-2xl">
       <div>
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <User size={16} className="text-[#e8a33d]" />
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#a89a8a]">
-              Profil Fisik & Rekam Medis
+            <User size={16} className="text-sky-400" />
+            <span className="text-[10.5px] font-extrabold uppercase tracking-widest text-[var(--accent)]">
+              Profil Fisik • {userName}
             </span>
           </div>
 
           <button
             onClick={onEdit}
-            className="flex items-center gap-1 rounded-lg border border-[#2b2119] bg-[#14100a] px-2.5 py-1 text-xs text-[#a89a8a] transition-colors hover:border-[#e8a33d] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-300 cursor-pointer"
           >
-            <Edit3 size={12} /> Edit Profil
+            <Edit3 size={13} /> Edit Profil
           </button>
         </div>
 
         {/* User Identity & Key Physical Stats Grid */}
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
           {/* Age / Umur */}
-          <div className="rounded-xl border border-[#2b2119] bg-[#14100a] p-3">
-            <div className="flex items-center gap-1.5 text-[10px] uppercase font-semibold text-[#a89a8a]">
-              <Calendar size={11} className="text-[#e8a33d]" /> Umur
+          <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              <Calendar size={12} className="text-sky-400" /> Umur
             </div>
-            <p className="mt-1 text-lg font-bold text-[#f0c896]">
+            <p className="mt-1 text-lg font-black text-[var(--text-h)]">
               {birthdayDetails.age !== null ? `${birthdayDetails.age} Th` : "—"}
             </p>
-            <span className="text-[10px] text-[#a89a8a] truncate block">
+            <span className="text-[10px] text-slate-400 font-medium truncate block">
               {birthdayDetails.formattedBirthDate
                 ? formatDate(birthdayDetails.formattedBirthDate)
                 : "Belum diset"}
@@ -55,59 +55,59 @@ export default function HealthProfileCard({
           </div>
 
           {/* Blood Type / Golongan Darah */}
-          <div className="rounded-xl border border-[#2b2119] bg-[#14100a] p-3">
-            <div className="flex items-center gap-1.5 text-[10px] uppercase font-semibold text-[#a89a8a]">
-              <Droplets size={11} className="text-[#c23417]" /> Gol. Darah
+          <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              <Droplets size={12} className="text-rose-400" /> Gol. Darah
             </div>
-            <p className="mt-1 text-lg font-bold text-[#f0c896]">{bloodType || "—"}</p>
-            <span className="text-[10px] text-[#a89a8a]">
+            <p className="mt-1 text-lg font-black text-[var(--text-h)]">{bloodType || "—"}</p>
+            <span className="text-[10px] text-slate-400 font-medium">
               {gender ? (gender === "male" ? "Laki-laki" : "Perempuan") : "Gender —"}
             </span>
           </div>
 
           {/* Tinggi & Berat */}
-          <div className="rounded-xl border border-[#2b2119] bg-[#14100a] p-3">
-            <div className="flex items-center gap-1.5 text-[10px] uppercase font-semibold text-[#a89a8a]">
-              <Heart size={11} className="text-[#5fae9d]" /> Postur Tubuh
+          <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              <Heart size={12} className="text-emerald-400" /> Postur Tubuh
             </div>
-            <p className="mt-1 text-lg font-bold text-[#f0c896]">{heightCm} cm</p>
-            <span className="text-[10px] text-[#a89a8a]">{weightKg} kg saat ini</span>
+            <p className="mt-1 text-lg font-black text-[var(--text-h)]">{heightCm} cm</p>
+            <span className="text-[10px] text-slate-400 font-medium">{weightKg} kg saat ini</span>
           </div>
 
           {/* Target Weight */}
-          <div className="rounded-xl border border-[#2b2119] bg-[#14100a] p-3">
-            <div className="flex items-center gap-1.5 text-[10px] uppercase font-semibold text-[#a89a8a]">
-              <Target size={11} className="text-[#e8a33d]" /> Target Berat
+          <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 shadow-sm">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+              <Target size={12} className="text-indigo-400" /> Target Berat
             </div>
-            <p className="mt-1 text-lg font-bold text-[#e8a33d]">
+            <p className="mt-1 text-lg font-black text-indigo-400">
               {targetWeightKg ? `${targetWeightKg} kg` : "—"}
             </p>
-            <span className="text-[10px] text-[#a89a8a]">
+            <span className="text-[10px] text-slate-400 font-medium">
               {targetWeightKg ? `${Math.abs(weightKg - targetWeightKg).toFixed(1)} kg lagi` : "Belum diatur"}
             </span>
           </div>
         </div>
 
         {/* Medical Notes & Allergies */}
-        <div className="mt-4 space-y-2 rounded-xl border border-[#2b2119] bg-[#14100a] p-3 text-xs">
+        <div className="mt-4 space-y-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-3.5 text-xs shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="font-semibold text-[#a89a8a]">Alergi / Riwayat Medis:</span>
-              <p className="mt-0.5 text-[#f0c896]">
+              <span className="font-bold text-slate-400">Alergi / Riwayat Medis:</span>
+              <p className="mt-1 text-slate-200 font-medium leading-relaxed">
                 {allergies || "Tidak ada catatan alergi atau penyakit khusus."}
               </p>
             </div>
           </div>
           {notes && (
-            <div className="border-t border-[#2b2119]/50 pt-2">
-              <span className="font-semibold text-[#a89a8a]">Catatan Tambahan:</span>
-              <p className="mt-0.5 text-[#a89a8a]">{notes}</p>
+            <div className="border-t border-[var(--glass-border)] pt-2.5">
+              <span className="font-bold text-slate-400">Catatan Tambahan:</span>
+              <p className="mt-1 text-slate-300 font-medium leading-relaxed">{notes}</p>
             </div>
           )}
         </div>
       </div>
 
-      <div className="mt-3 text-right text-[10px] text-[#a89a8a]">
+      <div className="mt-3.5 text-right text-[10px] text-slate-400 font-medium">
         Terakhir diperbarui: {formatDate(profile.updatedAt)}
       </div>
     </div>

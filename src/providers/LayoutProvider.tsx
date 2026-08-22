@@ -7,6 +7,8 @@ import { useAuth } from "@/context/AuthContext";
 import { LogOut } from "lucide-react";
 import { ReactLenis, type LenisRef } from "lenis/react";
 
+import FluidGlassBackground from "@/components/FluidGlassBackground";
+
 export default function LayoutProvider({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -18,30 +20,38 @@ export default function LayoutProvider({ children }: { children: React.ReactNode
   }, [location.pathname]);
 
   return (
-    <div className="flex h-screen flex-col md:flex-row overflow-hidden bg-[#0d0a08]">
+    <div className="relative flex h-screen flex-col md:flex-row overflow-hidden bg-[var(--bg)] text-[var(--text)]">
+      {/* ── Ambient Floating Fluid Mesh Ornaments (ReactBits Fluid Glass Physics) ── */}
+      <FluidGlassBackground />
+
       {/* Sidebar (Desktop Sidebar + Mobile Bottom Nav) */}
       <Sidebar />
 
       {/* Main Content Area */}
-      <div className="flex flex-col flex-1 relative min-w-0 h-full overflow-hidden">
-        {/* Mobile Header Bar (< md) */}
-        <header className="md:hidden flex h-13 items-center justify-between border-b border-[#2b2119] bg-[#14100a]/90 backdrop-blur-md px-4 py-2.5 flex-shrink-0 z-30">
-          <NavLink to={user?.role === "admin" ? "/admin" : "/dashboard"} className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#1c1710] border border-[#2b2119]">
+      <div className="flex flex-col flex-1 relative min-w-0 h-full overflow-hidden z-10">
+        {/* Mobile Header Bar (< md) with Liquid Glass */}
+        <header className="md:hidden flex h-14 items-center justify-between border-b border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-xl px-4 py-2.5 flex-shrink-0 z-30 shadow-md">
+          <NavLink to={user?.role === "admin" ? "/admin" : "/dashboard"} className="flex items-center gap-2.5 group">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] shadow-sm group-hover:border-[var(--accent)] transition-colors">
               <img
                 src={appLogo}
                 alt="Ladger Logo"
                 className="h-full w-full object-cover object-center scale-[1.6]"
               />
             </div>
-            <span className="font-bold text-sm text-[#f0c896]">
-              {user?.role === "admin" ? "LADGER ADMIN" : "LADGER"}
-            </span>
+            <div className="flex flex-col">
+              <span className="font-extrabold text-xs tracking-wider text-[var(--text-h)]">
+                {user?.role === "admin" ? "LADGER ADMIN" : "LADGER"}
+              </span>
+              <span className="text-[8px] uppercase tracking-widest text-[var(--accent)] font-semibold">
+                Personal Suite
+              </span>
+            </div>
           </NavLink>
 
           <button
             onClick={logout}
-            className="flex items-center gap-1 rounded-lg border border-[#2b2119] bg-[#1c1710] px-2.5 py-1 text-xs text-[#a89a8a] transition-colors hover:text-[#c23417]"
+            className="flex items-center gap-1 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-1.5 text-xs text-neutral-400 transition-all hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30"
             title="Logout"
           >
             <LogOut size={13} />

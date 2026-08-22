@@ -1,4 +1,89 @@
-// src/utils/format.ts
+export type PrimaryCurrency = "IDR" | "USD";
+
+const STORAGE_KEYS = {
+  HIDE_NOMINAL: "ledger_hide_nominal",
+  PRIMARY_CURRENCY: "ledger_primary_currency",
+  USD_EXCHANGE_RATE: "ledger_usd_exchange_rate",
+};
+
+/**
+ * Default fallback exchange rate (1 USD = 16,250 IDR).
+ */
+export const DEFAULT_USD_IDR_RATE = 16250;
+
+/**
+ * Get active primary currency preference ("IDR" | "USD").
+ */
+export function getPrimaryCurrency(): PrimaryCurrency {
+  try {
+    if (typeof window === "undefined") return "IDR";
+    const stored = localStorage.getItem(STORAGE_KEYS.PRIMARY_CURRENCY);
+    return stored === "USD" ? "USD" : "IDR";
+  } catch {
+    return "IDR";
+  }
+}
+
+/**
+ * Set active primary currency in localStorage.
+ */
+export function setPrimaryCurrencyStorage(curr: PrimaryCurrency): void {
+  try {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEYS.PRIMARY_CURRENCY, curr);
+      window.dispatchEvent(new Event("ledger_settings_change"));
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+/**
+ * Get current USD to IDR exchange rate.
+ */
+export function getUSDExchangeRate(): number {
+  try {
+    if (typeof window === "undefined") return DEFAULT_USD_IDR_RATE;
+    const stored = localStorage.getItem(STORAGE_KEYS.USD_EXCHANGE_RATE);
+    const parsed = stored ? parseFloat(stored) : NaN;
+    return isNaN(parsed) || parsed <= 0 ? DEFAULT_USD_IDR_RATE : parsed;
+  } catch {
+    return DEFAULT_USD_IDR_RATE;
+  }
+}
+
+/**
+ * Set current USD to IDR exchange rate in localStorage.
+ */
+export function setUSDExchangeRateStorage(rate: number): void {
+  try {
+    if (typeof window !== "undefined" && rate > 0) {
+      localStorage.setItem(STORAGE_KEYS.USD_EXCHANGE_RATE, String(rate));
+      window.dispatchEvent(new Event("ledger_settings_change"));
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+/**
+ * Convert base IDR amount to target currency.
+ */
+export function convertIDRToCurrency(
+  valIDR: number | string | null | undefined,
+  targetCurrency?: PrimaryCurrency
+): number {
+  if (valIDR === null || valIDR === undefined || valIDR === "") return 0;
+  const num = typeof valIDR === "string" ? parseFloat(valIDR) : valIDR;
+  if (isNaN(num)) return 0;
+
+  const curr = targetCurrency || getPrimaryCurrency();
+  if (curr === "USD") {
+    const rate = getUSDExchangeRate();
+    return num / rate;
+  }
+  return num;
+}
 
 /**
  * Check if the user has enabled "Hide Nominal" / Privacy mode.
@@ -6,26 +91,46 @@
 export function isNominalHidden(): boolean {
   try {
     if (typeof window === "undefined") return false;
-    return localStorage.getItem("ledger_hide_nominal") === "true";
+    return localStorage.getItem(STORAGE_KEYS.HIDE_NOMINAL) === "true";
   } catch {
     return false;
   }
 }
 
 /**
- * Format a number as Indonesian Rupiah.
- * e.g. 2415800 → "Rp 2.415.800" (or "Rp ****" in privacy mode)
+ * Format a number/nominal value based on active Primary Currency (IDR or USD).
+ * - When USD is active: converts IDR to USD ($61.54)
+ * - When IDR is active: formats as Rp 1.000.000
+ * - forceCurrency: override with "IDR" or "USD" if needed (e.g. for IDX stocks)
  */
 export function formatIDR(
   value: number | string | null | undefined,
-  forceShow = false
+  forceShow = false,
+  forceCurrency?: PrimaryCurrency
 ): string {
+  const activeCurrency = forceCurrency || getPrimaryCurrency();
+
   if (isNominalHidden() && !forceShow) {
-    return "Rp ****";
+    return activeCurrency === "USD" ? "$ ****" : "Rp ****";
   }
-  if (value === null || value === undefined || value === "") return "Rp —";
+
+  if (value === null || value === undefined || value === "") {
+    return activeCurrency === "USD" ? "$ —" : "Rp —";
+  }
+
   const num = typeof value === "string" ? parseFloat(value) : value;
-  if (isNaN(num)) return "Rp —";
+  if (isNaN(num)) return activeCurrency === "USD" ? "$ —" : "Rp —";
+
+  if (activeCurrency === "USD") {
+    const valUSD = forceCurrency === "USD" ? num : num / getUSDExchangeRate();
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(valUSD);
+  }
+
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -35,41 +140,73 @@ export function formatIDR(
 }
 
 /**
- * Format as compact IDR — e.g. 2415800 → "Rp 2,4 Jt" (or "Rp ****" in privacy mode)
+ * Format as compact value (e.g. Rp 2,4 Jt or $2.4K / $150.00 in USD mode).
  */
 export function formatIDRCompact(
   value: number | null | undefined,
-  forceShow = false
+  forceShow = false,
+  forceCurrency?: PrimaryCurrency
 ): string {
+  const activeCurrency = forceCurrency || getPrimaryCurrency();
+
   if (isNominalHidden() && !forceShow) {
-    return "Rp ****";
+    return activeCurrency === "USD" ? "$ ****" : "Rp ****";
   }
-  if (value === null || value === undefined) return "Rp —";
-  if (Math.abs(value) >= 1_000_000_000) {
+
+  if (value === null || value === undefined || isNaN(value)) {
+    return activeCurrency === "USD" ? "$ —" : "Rp —";
+  }
+
+  if (activeCurrency === "USD") {
+    const valUSD = forceCurrency === "USD" ? value : value / getUSDExchangeRate();
+    const absVal = Math.abs(valUSD);
+
+    if (absVal >= 1_000_000_000) {
+      return `$${(valUSD / 1_000_000_000).toFixed(1)}B`;
+    }
+    if (absVal >= 1_000_000) {
+      return `$${(valUSD / 1_000_000).toFixed(1)}M`;
+    }
+    if (absVal >= 1_000) {
+      return `$${(valUSD / 1_000).toFixed(1)}K`;
+    }
+    return `$${valUSD.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+
+  // Indonesian Rupiah Compact
+  const absValue = Math.abs(value);
+  if (absValue >= 1_000_000_000) {
     return `Rp ${(value / 1_000_000_000).toFixed(1)} M`;
   }
-  if (Math.abs(value) >= 1_000_000) {
+  if (absValue >= 1_000_000) {
     return `Rp ${(value / 1_000_000).toFixed(1)} Jt`;
   }
-  if (Math.abs(value) >= 1_000) {
+  if (absValue >= 1_000) {
     return `Rp ${(value / 1_000).toFixed(1)} Rb`;
   }
-  return formatIDR(value, forceShow);
+  return formatIDR(value, forceShow, "IDR");
 }
 
 /**
  * Format any currency dynamically (IDR, USD, JPY, EUR, GBP, SGD, HKD, CHF, CNY, etc.).
- * - Crypto defaults to USD ($)
- * - Indonesian stocks default to IDR (Rp)
+ * - Crypto defaults to USD ($) or IDR based on parameter
+ * - Indonesian stocks (.JK) default to IDR (Rp)
  * - Foreign stocks format in their native country's currency
- * Accepts boolean (isUsd) or any currency string.
  */
 export function formatCurrencyAuto(
   val: number | null | undefined,
   isUsdOrCurrency: boolean | string = false,
-  forceShow = false
+  forceShow = false,
+  isIndonesianStock = false
 ): string {
   if (val === null || val === undefined || isNaN(Number(val))) return "—";
+
+  if (isIndonesianStock) {
+    return formatIDR(val, forceShow, "IDR");
+  }
 
   let currencyCode = "IDR";
   if (typeof isUsdOrCurrency === "boolean") {

@@ -44,16 +44,16 @@ export default function WealthStatRow({
         badge={
           deltaValue !== null ? (
             <span
-              className={`rounded px-2 py-0.5 text-[10px] font-semibold ${
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${
                 deltaValue >= 0
-                  ? "bg-[#5fae9d]/15 text-[#5fae9d]"
-                  : "bg-[#c23417]/15 text-[#c23417]"
+                  ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                  : "bg-rose-500/15 border-rose-500/30 text-rose-400"
               }`}
             >
               {deltaText}
             </span>
           ) : (
-            <span className="rounded bg-[#5fae9d]/10 px-2 py-0.5 text-[10px] font-medium text-[#5fae9d]">
+            <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
               {categories.length} kategori aktif
             </span>
           )
@@ -64,7 +64,7 @@ export default function WealthStatRow({
         label="Total Assets"
         value={formatIDRCompact(totalAssets)}
         badge={
-          <span className="rounded bg-[#e8a33d]/10 px-2 py-0.5 text-[10px] font-medium text-[#e8a33d]">
+          <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-400">
             {assetCategories.length} aset terdata
           </span>
         }
@@ -74,7 +74,7 @@ export default function WealthStatRow({
         label="Liquid Cash"
         value={formatIDRCompact(liquidCash)}
         badge={
-          <span className="rounded bg-[#5fae9d]/10 px-2 py-0.5 text-[10px] font-medium text-[#5fae9d]">
+          <span className="rounded-md border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-400">
             {cashAccounts.length} rekening kas
           </span>
         }
@@ -82,9 +82,9 @@ export default function WealthStatRow({
       />
       <StatCard
         label="Total Debt"
-        value={<span className="text-[#c23417]">{formatIDRCompact(totalLiabilities)}</span>}
+        value={<span className="text-rose-400">{formatIDRCompact(totalLiabilities)}</span>}
         badge={
-          <span className="rounded bg-[#c23417]/10 px-2 py-0.5 text-[10px] font-medium text-[#c23417]">
+          <span className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold text-rose-400">
             {liabilities.length} liabilitas
           </span>
         }

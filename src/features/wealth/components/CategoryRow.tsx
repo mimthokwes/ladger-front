@@ -15,13 +15,13 @@ const CATEGORY_TYPE_LABELS: Record<CategoryType, string> = {
 
 export function categoryColor(type: CategoryType): string {
   const map: Record<CategoryType, string> = {
-    cash: "#5fae9d",
-    investment: "#e8a33d",
-    property: "#a78bfa",
-    receivable: "#60a5fa",
-    liability: "#c23417",
+    cash: "#38bdf8",
+    investment: "#818cf8",
+    property: "#a855f7",
+    receivable: "#34d399",
+    liability: "#f43f5e",
   };
-  return map[type] || "#a89a8a";
+  return map[type] || "#94a3b8";
 }
 
 interface CategoryRowProps {
@@ -43,12 +43,12 @@ export default function CategoryRow({ category, totalReference }: CategoryRowPro
   };
 
   return (
-    <div className="group flex flex-col gap-2 border-b border-[#2b2119] py-3 last:border-0">
+    <div className="group flex flex-col gap-2 border-b border-[var(--glass-border)] py-3 last:border-0">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: color }} />
-          <span className="text-xs font-medium text-[#f0c896]">{category.name}</span>
-          <span className="rounded border border-[#2b2119] bg-[#14100a] px-1.5 py-0.5 text-[10px] text-[#a89a8a]">
+          <span className="text-xs font-bold text-[var(--text-h)]">{category.name}</span>
+          <span className="rounded-md border border-[var(--glass-border)] bg-[var(--glass-bg)] px-1.5 py-0.5 text-[10px] text-slate-400 font-semibold">
             {CATEGORY_TYPE_LABELS[category.type]}
           </span>
         </div>
@@ -56,16 +56,16 @@ export default function CategoryRow({ category, totalReference }: CategoryRowPro
           <EditAmountCell category={category} />
           <button
             onClick={handleDelete}
-            className="text-[#a89a8a] opacity-0 transition-opacity hover:text-[#c23417] group-hover:opacity-100"
+            className="text-slate-400 opacity-0 transition-opacity hover:text-rose-400 group-hover:opacity-100 cursor-pointer"
             title="Hapus"
           >
             <Trash2 size={13} />
           </button>
         </div>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-[#14100a]">
+      <div className="h-1.5 w-full rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] overflow-hidden">
         <div
-          className="h-1.5 rounded-full transition-all duration-500"
+          className="h-full rounded-full transition-all duration-500"
           style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: color }}
         />
       </div>

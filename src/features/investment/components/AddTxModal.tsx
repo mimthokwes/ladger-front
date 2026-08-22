@@ -191,14 +191,14 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
         <>
           <button
             onClick={onClose}
-            className="rounded-lg border border-[#2b2119] px-4 py-2 text-xs text-[#a89a8a] transition-colors hover:bg-[#2b2119] hover:text-[#f0c896]"
+            className="liquid-glass-btn-secondary px-4 py-2 text-xs font-bold text-slate-300 cursor-pointer"
           >
             Batal
           </button>
           <button
             onClick={handleSubmit}
             disabled={createTx.isPending}
-            className="rounded-lg bg-[#e8a33d] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#d4922c] disabled:opacity-50"
+            className="liquid-glass-btn-primary px-5 py-2 text-xs font-black text-white shadow-md disabled:opacity-50 cursor-pointer"
           >
             {createTx.isPending ? "Menyimpan..." : "Simpan Transaksi"}
           </button>
@@ -210,7 +210,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
         <div className="grid grid-cols-2 gap-3">
           <FormField label="Tipe Transaksi">
             <select
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
               value={type}
               onChange={(e) => {
                 const newType = e.target.value as TxType;
@@ -220,14 +220,14 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
                 }
               }}
             >
-              <option value="buy">Beli (Buy)</option>
-              <option value="sell">Jual (Sell)</option>
+              <option value="buy" className="bg-slate-900 text-white">Beli (Buy)</option>
+              <option value="sell" className="bg-slate-900 text-white">Jual (Sell)</option>
             </select>
           </FormField>
           <FormField label="Tanggal Transaksi">
             <input
               type="date"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
               value={txDate}
               onChange={(e) => setTxDate(e.target.value)}
             />
@@ -236,10 +236,10 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
 
         {/* Sell Holdings Context Banner & Slider */}
         {type === "sell" && (
-          <div className="rounded-xl border border-[#e8a33d]/30 bg-[#e8a33d]/5 p-3.5 space-y-3">
+          <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] p-4 space-y-3 shadow-sm">
             <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-[#f0c896]">
-                <AlertCircle size={14} className="text-[#e8a33d]" />
+              <div className="flex items-center gap-1.5 text-[var(--text-h)]">
+                <AlertCircle size={15} className="text-sky-400" />
                 <span>Aset Dimiliki:</span>
                 <strong>
                   {availableQty.toLocaleString("id-ID", { maximumFractionDigits: 6 })}{" "}
@@ -247,7 +247,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
                 </strong>
               </div>
               {parseFloat(price) > 0 && (
-                <span className="text-[11px] text-[#a89a8a]">
+                <span className="text-[11px] text-slate-400 font-medium">
                   Nilai: {formatIDR(availableQty * parseFloat(price))}
                 </span>
               )}
@@ -256,12 +256,12 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
             {/* Slider & Quick Percentage */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-[#a89a8a]">
+                <span className="text-[11px] font-bold text-slate-400">
                   Porsi Jual (% dari kepemilikan):
                 </span>
-                <div className="flex items-center gap-1 rounded bg-[#14100a] border border-[#2b2119] px-2 py-0.5 text-xs font-bold text-[#e8a33d]">
+                <div className="flex items-center gap-1 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] px-2.5 py-0.5 text-xs font-black text-sky-400">
                   <span>{sellPercent}%</span>
-                  <Percent size={10} />
+                  <Percent size={11} />
                 </div>
               </div>
 
@@ -273,7 +273,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
                 step="1"
                 value={sellPercent}
                 onChange={(e) => handlePercentChange(Number(e.target.value))}
-                className="w-full accent-[#e8a33d] cursor-pointer h-1.5 bg-[#2b2119] rounded-lg"
+                className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg"
               />
 
               {/* Quick Percent Buttons */}
@@ -283,10 +283,10 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
                     key={pct}
                     type="button"
                     onClick={() => handlePercentChange(pct)}
-                    className={`rounded-lg border py-1 text-xs font-semibold transition-colors ${
+                    className={`rounded-xl border py-1.5 text-xs font-bold transition-all cursor-pointer ${
                       sellPercent === pct
-                        ? "border-[#e8a33d] bg-[#e8a33d] text-black"
-                        : "border-[#2b2119] bg-[#14100a] text-[#f0c896] hover:border-[#e8a33d]"
+                        ? "border-sky-400/50 bg-sky-500/20 text-sky-300 shadow-sm"
+                        : "border-[var(--glass-border)] bg-[var(--glass-bg)] text-slate-400 hover:text-[var(--text-h)]"
                     }`}
                   >
                     {pct === 100 ? "100% (MAX)" : `${pct}%`}
@@ -302,7 +302,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
           <FormField label={`Harga ${type === "buy" ? "Beli" : "Jual"} Asset`}>
             <input
               type="text"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
               placeholder="e.g. 10.000"
               value={formatThousand(price)}
               onChange={(e) => handlePriceInput(e.target.value)}
@@ -311,7 +311,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
           <FormField label={`Nominal ${type === "buy" ? "Beli" : "Jual"} (Rp)`}>
             <input
               type="text"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
               placeholder="e.g. 1.000.000"
               value={formatThousand(nominal)}
               onChange={(e) => handleNominalInput(e.target.value)}
@@ -325,19 +325,19 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
             <div className="relative">
               <input
                 type="text"
-                className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+                className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
                 placeholder="Nominal ÷ Harga"
                 value={formatThousand(quantity)}
                 onChange={(e) => handleQuantityInput(e.target.value)}
               />
-              <Calculator size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a89a8a]" />
+              <Calculator size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
             </div>
           </FormField>
 
           <FormField label="Fee Transaksi (Rp)">
             <input
               type="text"
-              className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] outline-none focus:border-[#e8a33d]"
+              className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
               placeholder="0"
               value={formatThousand(fee)}
               onChange={(e) => handleFeeInput(e.target.value)}
@@ -347,7 +347,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
 
         {/* Dynamic Calculation Info Box */}
         {parseFloat(nominal) > 0 && parseFloat(price) > 0 && (
-          <div className="rounded-lg bg-[#e8a33d]/10 border border-[#e8a33d]/20 px-3 py-2 text-[11px] text-[#f0c896]">
+          <div className="rounded-xl bg-sky-500/15 border border-sky-500/30 px-3.5 py-2.5 text-[11px] text-slate-200">
             💡 <strong>Kalkulasi {type === "buy" ? "Beli" : "Jual"}:</strong> Total{" "}
             <strong>Rp {parseFloat(nominal).toLocaleString("id-ID")}</strong> di harga{" "}
             <strong>Rp {parseFloat(price).toLocaleString("id-ID")}</strong> ={" "}
@@ -360,7 +360,7 @@ export default function AddTxModal({ open, onClose, instrument }: AddTxModalProp
 
         <FormField label="Catatan Tambahan">
           <input
-            className="w-full rounded-lg border border-[#2b2119] bg-[#14100a] px-3 py-2 text-xs text-[#f0c896] placeholder-[#a89a8a]/50 outline-none focus:border-[#e8a33d]"
+            className="liquid-glass-input w-full rounded-xl px-3.5 py-2 text-xs focus:outline-none"
             placeholder="e.g. Monthly DCA / Profit taking"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

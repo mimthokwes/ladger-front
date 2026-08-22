@@ -8,7 +8,8 @@ import {
   useCryptoPriceQuery,
   useCryptoSymbolsQuery,
 } from "@features/currency/hooks/useCurrencyQueries";
-import { formatPercent, formatCurrencyAuto } from "@utils/format";
+import { formatPercent, formatCurrencyAuto, formatIDR } from "@utils/format";
+import { useSettings } from "@/context/SettingsContext";
 
 interface HoldingRowProps {
   instrument: Instrument;
@@ -24,10 +25,17 @@ export default function HoldingRow({
   onDelete,
 }: HoldingRowProps) {
   const [imgError, setImgError] = useState(false);
+  const { primaryCurrency } = useSettings();
+  const isUsdMode = primaryCurrency === "USD";
   const isCrypto = instrument.type === "crypto";
+  // Indonesian stocks (.JK) always stay in IDR
+  const isIndoStock = !isCrypto && instrument.symbol.toUpperCase().endsWith(".JK");
 
   const { data: stockData } = useStockPriceQuery(isCrypto ? "" : instrument.symbol);
-  const { data: cryptoData } = useCryptoPriceQuery(isCrypto ? instrument.symbol : "", "idr");
+  const { data: cryptoData } = useCryptoPriceQuery(
+    isCrypto ? instrument.symbol : "",
+    isUsdMode ? "usd" : "idr"
+  );
   const { data: cryptoSymbols = [] } = useCryptoSymbolsQuery();
   const { data: txs = [] } = useInstrumentTxsQuery(instrument.id);
 
@@ -86,7 +94,14 @@ export default function HoldingRow({
   }, [isCrypto, cryptoData, stockData, avgBuyPrice]);
 
   const change24h = isCrypto ? cryptoData?.change24h : stockData?.changePercent24h;
-  const isUsd = !isCrypto && stockData?.currency === "USD";
+
+  // For formatting: IDX stocks always IDR; foreign stocks use their native currency;
+  // crypto follows the user's currency setting
+  const isUsd = isIndoStock
+    ? false
+    : isCrypto
+    ? isUsdMode
+    : stockData?.currency === "USD";
 
   const currentValue = totalQty * currentUnitPrice;
   const pnl = currentValue - netInvestedCost;
@@ -95,7 +110,7 @@ export default function HoldingRow({
   const symbolInitials = instrument.symbol.slice(0, 2).toUpperCase();
 
   return (
-    <tr className="group border-b border-[#2b2119]/50 text-xs transition-colors hover:bg-[#14100a]/40">
+    <tr className="group border-b border-[var(--glass-border)] text-xs transition-colors hover:bg-[var(--glass-bg-hover)]">
       {/* 1. Asset */}
       <td className="py-3 pl-2 pr-4">
         <div className="flex items-center gap-3">
@@ -104,12 +119,12 @@ export default function HoldingRow({
               src={logoUrl}
               alt={instrument.symbol}
               onError={() => setImgError(true)}
-              className="h-8 w-8 flex-shrink-0 rounded-lg border border-[#2b2119] bg-[#14100a] object-contain p-1"
+              className="h-8 w-8 flex-shrink-0 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] object-contain p-1 shadow-sm"
             />
           ) : (
             <div
-              className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[#2b2119] bg-[#14100a] text-[11px] font-bold ${
-                isCrypto ? "text-[#e8a33d]" : "text-[#60a5fa]"
+              className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] text-[11px] font-black ${
+                isCrypto ? "text-sky-400" : "text-indigo-400"
               }`}
             >
               {symbolInitials}
@@ -117,37 +132,51 @@ export default function HoldingRow({
           )}
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-[#f0c896]">{instrument.symbol}</span>
+              <span className="font-bold text-[var(--text-h)]">{instrument.symbol}</span>
               <span
-                className={`rounded border border-[#2b2119] bg-[#14100a] px-1 py-0.5 text-[9px] uppercase ${
-                  isCrypto ? "text-[#e8a33d]" : "text-[#60a5fa]"
+                className={`rounded-md border px-1 py-0.2 text-[9px] font-bold uppercase ${
+                  isCrypto
+                    ? "bg-sky-500/20 border-sky-500/30 text-sky-400"
+                    : "bg-indigo-500/20 border-indigo-500/30 text-indigo-400"
                 }`}
               >
                 {instrument.type}
               </span>
             </div>
-            <span className="text-[11px] text-[#a89a8a] line-clamp-1">{instrument.name}</span>
+            <span className="text-[11px] text-slate-400 line-clamp-1">{instrument.name}</span>
           </div>
         </div>
       </td>
 
       {/* 2. Current Price (Public Market Price - Always visible) */}
-      <td className="py-3 px-3 text-right font-medium text-[#f0c896]">
-        {currentUnitPrice > 0 ? formatCurrencyAuto(currentUnitPrice, isUsd, true) : "—"}
+      <td className="py-3 px-3 text-right font-medium text-[var(--text-h)]">
+        {currentUnitPrice > 0
+          ? isIndoStock
+            ? formatIDR(currentUnitPrice, true, "IDR")
+            : formatCurrencyAuto(currentUnitPrice, isUsd, true)
+          : "—"}
       </td>
 
       {/* 3. Nominal / Current Value (Personal - Masked in privacy mode) */}
-      <td className="py-3 px-3 text-right font-bold text-[#f0c896]">
-        {currentValue > 0 ? formatCurrencyAuto(currentValue, isUsd, false) : "—"}
+      <td className="py-3 px-3 text-right font-black text-[var(--text-h)]">
+        {currentValue > 0
+          ? isIndoStock
+            ? formatIDR(currentValue, false, "IDR")
+            : formatCurrencyAuto(currentValue, isUsd, false)
+          : "—"}
       </td>
 
       {/* 4. Price Saat Buy (Personal - Masked in privacy mode) */}
-      <td className="py-3 px-3 text-right text-[#a89a8a]">
-        {avgBuyPrice > 0 ? formatCurrencyAuto(avgBuyPrice, isUsd, false) : "—"}
+      <td className="py-3 px-3 text-right text-slate-400 font-medium">
+        {avgBuyPrice > 0
+          ? isIndoStock
+            ? formatIDR(avgBuyPrice, false, "IDR")
+            : formatCurrencyAuto(avgBuyPrice, isUsd, false)
+          : "—"}
       </td>
 
       {/* 5. Quantity */}
-      <td className="py-3 px-3 text-right text-[#f0c896] font-medium">
+      <td className="py-3 px-3 text-right text-[var(--text-h)] font-medium">
         {totalQty.toLocaleString("id-ID", { maximumFractionDigits: 6 })}
       </td>
 
@@ -155,30 +184,32 @@ export default function HoldingRow({
       <td className="py-3 px-3 text-right">
         {change24h !== null && change24h !== undefined ? (
           <span
-            className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+            className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[10px] font-bold ${
               change24h >= 0
-                ? "bg-[#5fae9d]/10 text-[#5fae9d]"
-                : "bg-[#c23417]/10 text-[#c23417]"
+                ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
+                : "bg-rose-500/15 border border-rose-500/30 text-rose-400"
             }`}
           >
             {change24h >= 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
             {formatPercent(change24h)}
           </span>
         ) : (
-          <span className="text-[#a89a8a]">—</span>
+          <span className="text-slate-500">—</span>
         )}
       </td>
 
       {/* 7. P&L (Personal - Masked in privacy mode) */}
-      <td className="py-3 px-3 text-right font-medium">
-        <span className={pnl >= 0 ? "text-[#5fae9d]" : "text-[#c23417]"}>
+      <td className="py-3 px-3 text-right font-bold">
+        <span className={pnl >= 0 ? "text-emerald-400" : "text-rose-400"}>
           {pnl >= 0 ? "+" : ""}
-          {formatCurrencyAuto(pnl, isUsd, false)}
+          {isIndoStock
+            ? formatIDR(pnl, false, "IDR")
+            : formatCurrencyAuto(pnl, isUsd, false)}
         </span>
       </td>
 
       {/* 8. Allocation % */}
-      <td className="py-3 px-3 text-right font-semibold text-[#f0c896]">
+      <td className="py-3 px-3 text-right font-black text-[var(--text-h)]">
         {allocationPct > 0 ? `${allocationPct.toFixed(1)}%` : "—"}
       </td>
 
@@ -187,17 +218,17 @@ export default function HoldingRow({
         <div className="flex items-center justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
           <button
             onClick={() => onAddTx(instrument)}
-            className="flex items-center gap-1 rounded border border-[#2b2119] bg-[#14100a] px-2 py-1 text-[10px] font-medium text-[#e8a33d] transition-colors hover:border-[#e8a33d]"
+            className="liquid-glass-btn-secondary flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold text-sky-400 cursor-pointer"
             title="Tambah Transaksi"
           >
-            <Plus size={10} /> Tx
+            <Plus size={11} /> Tx
           </button>
           <button
             onClick={() => onDelete(instrument)}
-            className="rounded p-1 text-[#a89a8a] transition-colors hover:text-[#c23417]"
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-400 cursor-pointer"
             title="Hapus Instrument"
           >
-            <Trash2 size={12} />
+            <Trash2 size={13} />
           </button>
         </div>
       </td>
