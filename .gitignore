@@ -1,0 +1,7 @@
+node_modules
+.svelte-kit
+build
+progress
+.env
+.env.*
+!.env.example
