@@ -13,6 +13,9 @@
   import Modal from "$lib/components/Modal.svelte";
   import ConfirmDeleteModal from "$lib/components/ConfirmDeleteModal.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
+  import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
+  import BarChart from "$lib/components/BarChart.svelte";
+  import KpiCard from "$lib/components/KpiCard.svelte";
   import { Plus, Trash2, RefreshCw, MoreVertical, Hand, GripVertical, Pencil } from "lucide-svelte";
 
   interface Instrument {
@@ -493,23 +496,297 @@
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
+
+  // 5-Color Instrument Type Allocation Donut
+  const typeSlices = $derived.by((): DonutSlice[] => {
+    const counts = new Map<string, number>();
+    for (const inst of $instrumentsQ.data ?? []) {
+      const label = inst.type === "stock" ? "Saham" : inst.type === "crypto" ? "Kripto" : inst.type === "bond" ? "Obligasi" : "Others";
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return [...counts.entries()].map(([label, value]) => ({ label, value }));
+  });
+
+  // DCA What-If Simulator
+  let dcaMonthly = $state<number>(5000000);
+  let dcaYears = $state<number>(5);
+  let dcaReturnPct = $state<number>(12);
+
+  const dcaFutureValue = $derived.by(() => {
+    const pmt = Number(dcaMonthly) || 0;
+    const n = Math.max(1, Number(dcaYears) || 1) * 12;
+    const r = (Number(dcaReturnPct) || 0) / 100 / 12;
+    if (r === 0) return pmt * n;
+    return Math.round(pmt * ((Math.pow(1 + r, n) - 1) / r));
+  });
+  const dcaPrincipal = $derived((Number(dcaMonthly) || 0) * Math.max(1, Number(dcaYears) || 1) * 12);
+
+  // Portfolio Summary with real live market value, unrealized/realized PnL, and monthly series
+  interface HoldingSummary {
+    instrumentId: number;
+    symbol: string;
+    name: string;
+    type: string;
+    quantity: number;
+    avgBuyPrice: number;
+    costBasis: number;
+    livePrice: number;
+    marketValue: number;
+    unrealizedPnl: number;
+    unrealizedPnlPct: number;
+    realizedPnl: number;
+    totalFees: number;
+    allocationPct: number;
+  }
+
+  interface PortfolioSummary {
+    portfolioValue: number;
+    totalCostBasis: number;
+    unrealizedPnl: number;
+    unrealizedPnlPct: number;
+    realizedPnl: number;
+    totalFees: number;
+    alertsCount: number;
+    topAlertLabel: string;
+    holdings: HoldingSummary[];
+    monthlySeries: Array<{ month: string; costBasis: number; marketValue: number }>;
+  }
+
+  const summaryQ = createQuery({
+    queryKey: ["investment", "summary"],
+    queryFn: async () => (await api.get<{ summary: PortfolioSummary }>("/investment/summary")).data.summary,
+  });
+
+  const summary = $derived($summaryQ.data);
+  const holdings = $derived(summary?.holdings ?? []);
+
+  const treemapItems = $derived.by(() => {
+    return holdings.slice(0, 4).map((h) => ({
+      holding: h,
+      inst: orderedInstruments.find((i) => i.id === h.instrumentId) ?? {
+        id: h.instrumentId,
+        symbol: h.symbol,
+        name: h.name,
+        type: h.type,
+      },
+    }));
+  });
+
+  const monthlyValueCost = $derived.by(() => {
+    const pts = (summary?.monthlySeries ?? []).slice(-6);
+    return {
+      labels: pts.map((p) => p.month),
+      cost: pts.map((p) => Math.round(p.costBasis)),
+      value: pts.map((p) => Math.round(p.marketValue)),
+    };
+  });
+
+  function formatSignedCurrency(val: number): string {
+    const sign = val > 0 ? "+" : val < 0 ? "-" : "";
+    return `${sign}${formatCurrency(Math.abs(val))}`;
+  }
+
+  function formatSignedPct(val: number): string {
+    const sign = val > 0 ? "+" : "";
+    return `${sign}${val.toFixed(1)}%`;
+  }
 </script>
 
 <div class="space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Investasi</h1>
-      <p class="mt-1 text-sm text-[var(--text-muted)]">Instrumen saham, kripto, dan riwayat transaksi beli/jual.</p>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Investment Portfolio</h1>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">Live market prices, instrument ledger & rebalancing.</p>
     </div>
 
-    <button
-      type="button"
-      onclick={() => (showInstModal = true)}
-      class="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-3.5 py-2 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity"
-    >
-      <Plus size={16} strokeWidth={1.5} />
-      <span>Tambah instrumen</span>
-    </button>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        onclick={() => (showInstModal = true)}
+        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+      >
+        <Plus size={15} strokeWidth={1.5} />
+        <span>Tambah instrumen</span>
+      </button>
+      {#if selectedInst}
+        <button
+          type="button"
+          onclick={openTxModal}
+          class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
+        >
+          <Plus size={15} strokeWidth={1.75} />
+          <span>Catat transaksi</span>
+        </button>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Top KPI Row matching 2. Investment Portfolio & Ledger -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiCard
+      label="Portfolio value"
+      value={$summaryQ.isPending ? "..." : formatCurrency(summary?.portfolioValue ?? 0)}
+      badge={summary ? formatSignedPct(summary.unrealizedPnlPct) : "0.0%"}
+      tone={(summary?.unrealizedPnl ?? 0) >= 0 ? "gain" : "loss"}
+    />
+    <KpiCard
+      label="Unrealized PnL"
+      value={$summaryQ.isPending ? "..." : formatSignedCurrency(summary?.unrealizedPnl ?? 0)}
+      badge={summary ? formatSignedPct(summary.unrealizedPnlPct) : "0.0%"}
+      tone={(summary?.unrealizedPnl ?? 0) >= 0 ? "gain" : "loss"}
+    />
+    <KpiCard
+      label="Realized & dividend"
+      value={$summaryQ.isPending ? "..." : formatSignedCurrency(summary?.realizedPnl ?? 0)}
+      badge="Fee: {formatCurrency(summary?.totalFees ?? 0)}"
+      tone={(summary?.realizedPnl ?? 0) >= 0 ? "gain" : "loss"}
+    />
+    <KpiCard
+      label="Allocation health"
+      value={$summaryQ.isPending ? "..." : `${summary?.alertsCount ?? 0} alerts`}
+      badge={summary?.topAlertLabel ?? "Balanced"}
+      tone={(summary?.alertsCount ?? 0) > 0 ? "warn" : "gain"}
+    />
+  </div>
+
+  <!-- Row 2: Portfolio Treemap (Left) + Market Value vs Cost Basis BarChart (Right) -->
+  <div class="grid gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 flex flex-col">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Portfolio treemap</h2>
+        <span class="text-[11px] text-[var(--text-muted)]">Size = Market Value • Color = PnL</span>
+      </div>
+
+      {#if treemapItems.length === 0}
+        <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen & transaksi untuk melihat treemap.</p>
+      {:else}
+        <div class="grid flex-1 grid-cols-2 gap-2 min-h-[210px]">
+          {#if treemapItems[0]}
+            {@const item = treemapItems[0]}
+            {@const pos = item.holding.unrealizedPnl >= 0}
+            <button
+              type="button"
+              onclick={() => selectInstrument(item.inst)}
+              class="flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] p-3.5 text-left transition {pos ? 'bg-[var(--positive-subtle)] hover:border-[var(--positive)]' : 'bg-[var(--danger-subtle)] hover:border-[var(--danger)]'}"
+            >
+              <div>
+                <p class="font-mono text-sm font-semibold text-[var(--text-primary)]">{item.holding.symbol}</p>
+                <p class="font-mono text-xs font-medium {pos ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                  {formatSignedPct(item.holding.unrealizedPnlPct)}
+                </p>
+              </div>
+              <p class="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+                {formatCurrency(item.holding.marketValue)} ({item.holding.allocationPct.toFixed(0)}%)
+              </p>
+            </button>
+          {/if}
+
+          <div class="flex flex-col gap-2">
+            {#if treemapItems[1]}
+              {@const item = treemapItems[1]}
+              <button
+                type="button"
+                onclick={() => selectInstrument(item.inst)}
+                class="flex flex-1 flex-col justify-between rounded-lg bg-[var(--accent)] p-3 text-left text-[var(--accent-ink)] transition hover:opacity-90"
+              >
+                <p class="font-mono text-xs font-semibold">
+                  {item.holding.symbol} • {formatSignedPct(item.holding.unrealizedPnlPct)}
+                </p>
+                <p class="font-mono text-[11px] font-medium tabular-nums">
+                  {formatCurrency(item.holding.marketValue)} ({item.holding.allocationPct.toFixed(0)}%)
+                </p>
+              </button>
+            {/if}
+
+            {#if treemapItems.length > 2}
+              <div class="grid flex-1 grid-cols-2 gap-2">
+                {#each treemapItems.slice(2, 4) as item}
+                  {@const pos = item.holding.unrealizedPnl >= 0}
+                  <button
+                    type="button"
+                    onclick={() => selectInstrument(item.inst)}
+                    class="flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] p-2.5 text-left transition hover:border-[var(--border-strong)] {pos ? 'bg-[var(--bg-elevated)]' : 'bg-[var(--danger-subtle)]'}"
+                  >
+                    <p class="font-mono text-xs font-semibold text-[var(--text-primary)]">{item.holding.symbol}</p>
+                    <p class="font-mono text-[11px] {pos ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                      {formatSignedPct(item.holding.unrealizedPnlPct)}
+                    </p>
+                  </button>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        </div>
+      {/if}
+    </div>
+
+    <div class="lg:col-span-7 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Market value vs cost basis</h2>
+        <div class="flex items-center gap-2 font-mono text-[11px]">
+          <span class="rounded bg-[var(--warning-subtle)] px-2 py-0.5 text-[var(--warning)]">Cost: {formatCurrency(summary?.totalCostBasis ?? 0)}</span>
+          <span class="rounded bg-[var(--positive-subtle)] px-2 py-0.5 text-[var(--positive)]">Value: {formatCurrency(summary?.portfolioValue ?? 0)}</span>
+        </div>
+      </div>
+
+      {#if monthlyValueCost.labels.length > 0}
+        <BarChart
+          labels={monthlyValueCost.labels}
+          series={[
+            { label: "Cost Basis", values: monthlyValueCost.cost, color: "#24292b" },
+            { label: "Est. Value", values: monthlyValueCost.value, color: "#9cf82e" },
+          ]}
+          heightClass="h-52"
+        />
+      {:else}
+        <p class="text-xs text-[var(--text-muted)]">Belum ada riwayat transaksi untuk menampilkan grafik.</p>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Row 3: Komposisi 5-Color Donut + DCA What-If Simulator -->
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Komposisi tipe instrumen</h2>
+        <span class="text-xs text-[var(--text-muted)]">{($instrumentsQ.data ?? []).length} aset terdaftar</span>
+      </div>
+      {#if typeSlices.length > 0}
+        <DonutChart
+          slices={typeSlices}
+          centerLabel="Instrumen"
+          centerValue={String(($instrumentsQ.data ?? []).length)}
+        />
+      {:else}
+        <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen untuk melihat grafik komposisi.</p>
+      {/if}
+    </div>
+
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-[var(--accent-ink)]">
+        <span class="text-xs font-semibold">DCA What-If Simulator</span>
+        <span class="text-sm font-semibold tabular-nums">Est: {formatCurrency(dcaFutureValue)}</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div>
+          <label for="dca-m" class="block text-[11px] text-[var(--text-muted)]">Nabung / bln (Rp)</label>
+          <input id="dca-m" type="number" bind:value={dcaMonthly} min={0} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+        </div>
+        <div>
+          <label for="dca-y" class="block text-[11px] text-[var(--text-muted)]">Durasi (tahun)</label>
+          <input id="dca-y" type="number" bind:value={dcaYears} min={1} max={40} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+        </div>
+        <div>
+          <label for="dca-r" class="block text-[11px] text-[var(--text-muted)]">Return / thn (%)</label>
+          <input id="dca-r" type="number" bind:value={dcaReturnPct} min={0} max={100} step={0.5} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+        </div>
+      </div>
+
+      <p class="text-xs text-[var(--text-secondary)] tabular-nums">
+        Total modal: <span class="text-[var(--text-primary)] font-medium">{formatCurrency(dcaPrincipal)}</span> • Potensi compounding: <span class="text-[var(--positive)] font-medium">+{formatCurrency(Math.max(0, dcaFutureValue - dcaPrincipal))}</span>
+      </p>
+    </div>
   </div>
 
   <div class="grid gap-6 lg:grid-cols-3">

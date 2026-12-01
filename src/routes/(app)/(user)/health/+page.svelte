@@ -6,6 +6,7 @@
   import { toast } from "$lib/stores/toast.svelte";
   import LineChart from "$lib/components/LineChart.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
+  import KpiCard from "$lib/components/KpiCard.svelte";
   import { Plus, Trash2, CheckCircle2, Circle } from "lucide-svelte";
 
   interface HealthProfile {
@@ -102,33 +103,52 @@
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["health", "obligations"] }),
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
+  const doneHabits = $derived(($obligationsQ.data ?? []).filter((o) => o.isCompleted).length);
+  const totalHabits = $derived(($obligationsQ.data ?? []).length);
 </script>
 
 <div class="space-y-6">
-  <div>
-    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Kesehatan</h1>
-    <p class="mt-1 text-sm text-[var(--text-muted)]">Pemantauan berat badan, evaluasi BMI, dan checklist kebiasaan rutin.</p>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Kesehatan & Vitals</h1>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">Pemantauan berat badan, evaluasi BMI, dan checklist kebiasaan rutin.</p>
+    </div>
+
+    {#if $profileQ.data}
+      <div class="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ink)]">
+        <span class="rounded bg-[var(--accent-ink)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">Insight</span>
+        <span>{$profileQ.data.bmiEvaluation.warningMessage || `BMI ${$profileQ.data.bmiEvaluation.bmi} — ${$profileQ.data.bmiEvaluation.label}`}</span>
+      </div>
+    {/if}
   </div>
 
-  {#if $profileQ.data}
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-        <p class="text-sm text-[var(--text-secondary)]">Berat saat ini</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{$profileQ.data.weightKg} kg</p>
-        <p class="mt-1 text-xs text-[var(--text-muted)]">Tinggi {$profileQ.data.heightCm} cm</p>
-      </div>
-      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:col-span-2">
-        <p class="text-sm text-[var(--text-secondary)]">Evaluasi BMI</p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-          {$profileQ.data.bmiEvaluation.bmi}
-          <span class="ml-2 text-sm font-normal {$profileQ.data.bmiEvaluation.isWarning ? 'text-[var(--warning)]' : 'text-[var(--positive)]'}">
-            {$profileQ.data.bmiEvaluation.label}
-          </span>
-        </p>
-        <p class="mt-1 text-xs text-[var(--text-muted)]">{$profileQ.data.bmiEvaluation.warningMessage}</p>
-      </div>
-    </div>
-  {/if}
+  <!-- 4 KPI Cards matching Figma -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiCard
+      label="Berat saat ini"
+      value={$profileQ.data ? `${$profileQ.data.weightKg} kg` : "-"}
+      badge={$profileQ.data ? `${$profileQ.data.heightCm} cm` : "Belum diatur"}
+      tone="gain"
+    />
+    <KpiCard
+      label="Skor BMI"
+      value={$profileQ.data ? String($profileQ.data.bmiEvaluation.bmi) : "-"}
+      badge={$profileQ.data ? $profileQ.data.bmiEvaluation.label : "-"}
+      tone={$profileQ.data?.bmiEvaluation.isWarning ? "warn" : "gain"}
+    />
+    <KpiCard
+      label="Target berat"
+      value={$profileQ.data?.targetWeightKg ? `${$profileQ.data.targetWeightKg} kg` : "Belum diatur"}
+      badge="Target"
+      tone="gain"
+    />
+    <KpiCard
+      label="Kebiasaan rutin"
+      value="{doneHabits}/{totalHabits}"
+      badge={totalHabits > 0 ? `${Math.round((doneHabits / totalHabits) * 100)}%` : "0%"}
+      tone="lime"
+    />
+  </div>
 
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="lg:col-span-2 space-y-6">

@@ -8,6 +8,8 @@
   import Modal from "$lib/components/Modal.svelte";
   import ConfirmDeleteModal from "$lib/components/ConfirmDeleteModal.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
+  import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
+  import KpiCard from "$lib/components/KpiCard.svelte";
   import { Upload, Download, Trash2 } from "lucide-svelte";
 
   type DocCategory = "FINANCIAL" | "PERSONAL" | "INVESTMENT" | "OTHER";
@@ -85,6 +87,25 @@
   });
 
   const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:7000/api";
+
+  const totalSizeBytes = $derived(
+    ($docsQ.data?.items ?? []).reduce((acc, d) => acc + (d.size || 0), 0)
+  );
+
+  const categorySlices = $derived.by((): DonutSlice[] => {
+    const map = new Map<string, number>();
+    const labels: Record<string, string> = {
+      FINANCIAL: "Keuangan",
+      INVESTMENT: "Investasi",
+      PERSONAL: "Pribadi",
+      OTHER: "Others",
+    };
+    for (const d of $docsQ.data?.items ?? []) {
+      const k = labels[d.category] ?? "Others";
+      map.set(k, (map.get(k) ?? 0) + Math.max(1, d.size || 1));
+    }
+    return [...map.entries()].map(([label, value]) => ({ label, value }));
+  });
 </script>
 
 <div class="space-y-6">
@@ -97,11 +118,39 @@
     <button
       type="button"
       onclick={() => (showUploadModal = true)}
-      class="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-3.5 py-2 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity"
+      class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
     >
       <Upload size={16} strokeWidth={1.5} />
       <span>Unggah dokumen</span>
     </button>
+  </div>
+
+  <!-- 4 KPI Cards matching Figma -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiCard
+      label="Total file terenkripsi"
+      value="{$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} files"
+      badge="AES-256"
+      tone="gain"
+    />
+    <KpiCard
+      label="Kapasitas terpakai"
+      value={formatBytes(totalSizeBytes)}
+      badge="Vault"
+      tone="gain"
+    />
+    <KpiCard
+      label="Filter aktif"
+      value={selectedCategory || "Semua"}
+      badge="{categorySlices.length} kategori"
+      tone="lime"
+    />
+    <KpiCard
+      label="Status enkripsi"
+      value="GCM-256"
+      badge="Aktif"
+      tone="gain"
+    />
   </div>
 
   <div class="flex flex-wrap gap-2">
@@ -110,15 +159,16 @@
         type="button"
         onclick={() => setCategory(val)}
         class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {selectedCategory === val
-          ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)]'
-          : 'border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'}"
+          ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+          : 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}"
       >
         {label}
       </button>
     {/each}
   </div>
 
-  <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="lg:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
     {#if $docsQ.isPending}
       <p class="p-5 text-sm text-[var(--text-muted)]">Memuat dokumen...</p>
     {:else if ($docsQ.data?.items ?? []).length === 0}
@@ -162,6 +212,31 @@
         {/each}
       </div>
     {/if}
+    </div>
+
+    <div class="space-y-4">
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Kapasitas per kategori</h2>
+        {#if categorySlices.length > 0}
+          <DonutChart
+            slices={categorySlices}
+            centerLabel="Vault"
+            centerValue={formatBytes(totalSizeBytes)}
+          />
+        {:else}
+          <p class="text-xs text-[var(--text-muted)]">Belum ada dokumen terunggah.</p>
+        {/if}
+      </div>
+
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-2">
+        <div class="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-[var(--accent-ink)]">
+          Enkripsi AES-256-GCM aktif untuk semua file
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">
+          File didekripsi otomatis saat Anda menekan tombol unduh.
+        </p>
+      </div>
+    </div>
   </div>
 </div>
 

@@ -44,13 +44,17 @@
   }
 </script>
 
-<div class="max-w-2xl space-y-6">
-  <div>
-    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Pengaturan</h1>
-    <p class="mt-1 text-sm text-[var(--text-muted)]">Kelola akun dan preferensi tampilan nominal.</p>
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Pengaturan</h1>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">Profil akun, preferensi tampilan, keamanan & integrasi bank.</p>
+    </div>
   </div>
 
-  <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="space-y-6">
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
     <h2 class="text-sm font-medium text-[var(--text-primary)]">Profil akun</h2>
     <form onsubmit={handleSaveProfile} class="mt-4 space-y-4">
       <div>
@@ -61,7 +65,7 @@
         <label for="s-pw" class="block text-sm text-[var(--text-secondary)]">Kata sandi baru (opsional)</label>
         <input id="s-pw" type="password" bind:value={password} minlength={8} placeholder="Kosongkan jika tidak ingin mengubah" class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]" />
       </div>
-      <button type="submit" disabled={saving} class="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[#0d0e11]">
+      <button type="submit" disabled={saving} class="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)] transition hover:opacity-90 disabled:opacity-50">
         {saving ? "Menyimpan..." : "Simpan perubahan"}
       </button>
     </form>
@@ -81,8 +85,8 @@
             type="button"
             onclick={() => handleCurrencyChange(cur as PrimaryCurrency)}
             class="rounded-md px-3 py-1.5 text-xs font-medium {settingsStore.currency === cur
-              ? 'bg-[var(--text-primary)] text-[#0d0e11]'
-              : 'border border-[var(--border-strong)] text-[var(--text-secondary)]'}"
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+              : 'border border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}"
           >
             {cur}
           </button>
@@ -126,6 +130,50 @@
       >
         {settingsStore.hideNominal ? "Aktif" : "Nonaktif"}
       </button>
+    </div>
+  </div>
+    </div>
+
+    <div class="space-y-6">
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Keamanan & autentikasi</h2>
+        <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-medium text-[var(--text-primary)]">Login Email & Password</p>
+            <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Autentikasi standar dengan enkripsi sesi HTTP-only</p>
+          </div>
+          <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--positive-subtle)] text-[var(--positive)]">Aktif</span>
+        </div>
+        <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-medium text-[var(--text-primary)]">Google Account</p>
+            <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">{authStore.user?.email ?? "Terhubung via OAuth"}</p>
+          </div>
+          <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--positive-subtle)] text-[var(--positive)]">Ready</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-medium text-[var(--text-primary)]">Integrasi Cashless (BRImo & SeaBank)</h2>
+            <p class="mt-0.5 text-xs text-[var(--text-muted)]">Rencana sinkronisasi otomatis via email notifikasi mutasi masuk</p>
+          </div>
+          <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--accent-subtle)] text-[var(--accent)]">
+            Disimpan (Planned)
+          </span>
+        </div>
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
+            <p class="text-xs font-medium text-[var(--text-primary)]">BRI Mobile (BRImo)</p>
+            <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Email mutasi auto-parser</p>
+          </div>
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
+            <p class="text-xs font-medium text-[var(--text-primary)]">SeaBank Indonesia</p>
+            <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Email mutasi auto-parser</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

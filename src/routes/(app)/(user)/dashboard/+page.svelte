@@ -4,6 +4,7 @@
   import { formatCurrency, formatDate } from "$lib/utils/format";
   import LineChart from "$lib/components/LineChart.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
+  import KpiCard from "$lib/components/KpiCard.svelte";
 
   interface WealthCategory {
     id: number;
@@ -38,6 +39,18 @@
     };
   }
 
+  interface HealthObligation {
+    id: number;
+    title: string;
+    isCompleted: boolean;
+  }
+
+  interface DocItem {
+    id: number;
+    title: string;
+    category: string;
+  }
+
   const categoriesQ = createQuery({
     queryKey: ["wealth", "categories"],
     queryFn: async () => (await api.get<{ categories: WealthCategory[] }>("/wealth/categories")).data.categories,
@@ -58,6 +71,16 @@
     queryFn: async () => (await api.get<HealthProfileResp>("/health/profile")).data.profile,
   });
 
+  const obligationsQ = createQuery({
+    queryKey: ["health", "obligations"],
+    queryFn: async () => (await api.get<{ obligations: HealthObligation[] }>("/health/obligations")).data.obligations,
+  });
+
+  const docsQ = createQuery({
+    queryKey: ["documents"],
+    queryFn: async () => (await api.get<{ items: DocItem[]; total: number }>("/documents")).data,
+  });
+
   const totalWealth = $derived(
     ($categoriesQ.data ?? []).reduce((sum, c) => sum + parseFloat(c.currentAmount || "0"), 0)
   );
@@ -70,49 +93,57 @@
   const chartValues = $derived(
     sortedSnapshots.map((s) => s.items.reduce((sum, it) => sum + parseFloat(it.amount || "0"), 0))
   );
+
+  const doneHabits = $derived(($obligationsQ.data ?? []).filter((o) => o.isCompleted).length);
+  const totalHabits = $derived(($obligationsQ.data ?? []).length);
 </script>
 
 <div class="space-y-6">
-  <div>
-    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Ringkasan</h1>
-    <p class="mt-1 text-sm text-[var(--text-muted)]">Gambaran kekayaan, transaksi investasi, dan kondisi kesehatan.</p>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Ringkasan</h1>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">Gambaran kekayaan, transaksi investasi, kesehatan, dan dokumen.</p>
+    </div>
+
+    <!-- Compact Lime Daily Brief Strip -->
+    <div class="flex items-center gap-3 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--accent-ink)]">
+      <span class="rounded bg-[var(--accent-ink)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">Brief</span>
+      <span>
+        {($categoriesQ.data ?? []).length} pos aset • {doneHabits}/{totalHabits} kebiasaan selesai • {$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} dokumen
+      </span>
+    </div>
   </div>
 
-  <!-- Stat Row (varying rhythm: 3 compact stats above wide chart) -->
-  <div class="grid gap-4 sm:grid-cols-3">
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <p class="text-sm text-[var(--text-secondary)]">Total kekayaan</p>
-      <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-        {$categoriesQ.isPending ? "..." : formatCurrency(totalWealth)}
-      </p>
-      <p class="mt-1 text-xs text-[var(--text-muted)]">
-        {($categoriesQ.data ?? []).length} kategori aktif
-      </p>
-    </div>
-
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <p class="text-sm text-[var(--text-secondary)]">Snapshot tersimpan</p>
-      <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-        {$snapshotsQ.isPending ? "..." : ($snapshotsQ.data ?? []).length}
-      </p>
-      <p class="mt-1 text-xs text-[var(--text-muted)]">Rekam jejak bulanan</p>
-    </div>
-
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <p class="text-sm text-[var(--text-secondary)]">Berat & BMI</p>
-      <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-        {#if $healthQ.isPending}
-          ...
-        {:else if $healthQ.data}
-          {$healthQ.data.weightKg} kg
-        {:else}
-          -
-        {/if}
-      </p>
-      <p class="mt-1 text-xs text-[var(--text-muted)]">
-        {$healthQ.data ? `BMI ${$healthQ.data.bmiEvaluation.bmi} — ${$healthQ.data.bmiEvaluation.label}` : "Belum diatur"}
-      </p>
-    </div>
+  <!-- Stat Row (4 Cross-Module KPIs matching Figma) -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiCard
+      label="Total kekayaan"
+      value={$categoriesQ.isPending ? "..." : formatCurrency(totalWealth)}
+      badge="{($categoriesQ.data ?? []).length} kategori"
+      tone="gain"
+      href="/wealth"
+    />
+    <KpiCard
+      label="Snapshot tersimpan"
+      value={$snapshotsQ.isPending ? "..." : String(($snapshotsQ.data ?? []).length)}
+      badge="Bulanan"
+      tone="gain"
+      href="/wealth"
+    />
+    <KpiCard
+      label="Berat & BMI"
+      value={$healthQ.isPending ? "..." : $healthQ.data ? `${$healthQ.data.weightKg} kg` : "-"}
+      badge={$healthQ.data ? `BMI ${$healthQ.data.bmiEvaluation.bmi}` : "Belum diatur"}
+      tone="lime"
+      href="/health"
+    />
+    <KpiCard
+      label="Brankas dokumen"
+      value={$docsQ.isPending ? "..." : `${$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} files`}
+      badge="AES-256"
+      tone="gain"
+      href="/documents"
+    />
   </div>
 
   <!-- Asymmetric Main Grid: Wide Trend Chart + Narrow Recent Activity -->
@@ -163,6 +194,64 @@
                 <p class="text-sm text-[var(--text-primary)]">{parseFloat(tx.quantity)}</p>
                 <p class="text-xs text-[var(--text-muted)]">{formatCurrency(tx.price)}</p>
               </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Bottom 3-Column Bento Row matching 0. Beranda -->
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 flex flex-col justify-between gap-4">
+      <div class="rounded-lg bg-[var(--accent)] px-3.5 py-2.5 text-[var(--accent-ink)]">
+        <span class="inline-block rounded bg-[var(--accent-ink)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">Daily brief</span>
+        <p class="mt-2 text-sm font-semibold leading-snug">
+          {($categoriesQ.data ?? []).length} kategori kekayaan aktif, {doneHabits}/{totalHabits} kebiasaan selesai, dan {$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} dokumen terenkripsi.
+        </p>
+      </div>
+      <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <span>Sinkronisasi BRImo & SeaBank: Planned</span>
+        <a href="/settings" class="text-[var(--accent)] hover:underline">Atur →</a>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Health & obligations</h2>
+        <a href="/health" class="text-xs text-[var(--accent)] hover:underline">Semua</a>
+      </div>
+      {#if ($obligationsQ.data ?? []).length === 0}
+        <p class="text-xs text-[var(--text-muted)]">Belum ada checklist kebiasaan.</p>
+      {:else}
+        <div class="space-y-2">
+          {#each ($obligationsQ.data ?? []).slice(0, 3) as ob}
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
+              <span class="truncate text-xs font-medium text-[var(--text-primary)]">{ob.title}</span>
+              <span class="shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-medium {ob.isCompleted ? 'bg-[var(--positive-subtle)] text-[var(--positive)]' : 'bg-[var(--warning-subtle)] text-[var(--warning)]'}">
+                {ob.isCompleted ? "Done" : "Pending"}
+              </span>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Dokumen terbaru</h2>
+        <a href="/documents" class="text-xs text-[var(--accent)] hover:underline">Brankas</a>
+      </div>
+      {#if ($docsQ.data?.items ?? []).length === 0}
+        <p class="text-xs text-[var(--text-muted)]">Belum ada dokumen tersimpan.</p>
+      {:else}
+        <div class="space-y-2">
+          {#each ($docsQ.data?.items ?? []).slice(0, 3) as doc}
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
+              <span class="truncate text-xs font-medium text-[var(--text-primary)]">{doc.title}</span>
+              <span class="shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-medium bg-[var(--positive-subtle)] text-[var(--positive)]">
+                {doc.category}
+              </span>
             </div>
           {/each}
         </div>

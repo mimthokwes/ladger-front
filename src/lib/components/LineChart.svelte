@@ -33,7 +33,7 @@
     labels,
     values,
     label = "Nilai",
-    accentColor = "#38bdf8",
+    accentColor = "#9cf82e",
     heightClass = "h-64",
   }: Props = $props();
 
@@ -55,7 +55,7 @@
             label,
             data: values,
             borderColor: accentColor,
-            backgroundColor: "rgba(56, 189, 248, 0.08)",
+            backgroundColor: "rgba(156, 248, 46, 0.08)",
             borderWidth: 2,
             pointRadius: 3,
             pointHoverRadius: 5,

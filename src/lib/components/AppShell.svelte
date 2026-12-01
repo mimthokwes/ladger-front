@@ -49,41 +49,41 @@
   <!-- Desktop Slim Icon-Only Sidebar (64px wide, full height, hover tooltips) -->
   <aside class="hidden md:flex md:w-16 md:flex-col md:items-center md:border-r md:border-[var(--border-hairline)] md:bg-[var(--bg-surface)]">
     <div class="group relative flex h-16 w-full items-center justify-center border-b border-[var(--border-hairline)]">
-      <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
-        <ShieldCheck size={18} strokeWidth={1.75} class="text-[var(--accent)]" />
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)]">
+        <span class="text-base font-bold leading-none">L</span>
       </div>
       <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
         Ladger
       </span>
     </div>
 
-    <nav class="flex flex-1 flex-col items-center gap-1.5 py-4 w-full">
+    <nav class="flex flex-1 flex-col items-center gap-2 py-4 w-full">
       {#each navItems as item}
         {@const active = page.url.pathname.startsWith(item.href)}
         {@const Icon = item.icon}
         <a
           href={item.href}
           aria-label={item.label}
-          class="group relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors {active
-            ? 'bg-[var(--bg-elevated)] text-[var(--accent)] border border-[var(--border-strong)]'
-            : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
+          class="group relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors {active
+            ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
         >
-          <Icon size={18} strokeWidth={1.5} />
+          <Icon size={17} strokeWidth={1.75} />
           <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
             {item.label}
           </span>
         </a>
       {/each}
 
-      <div class="mt-auto pt-4 border-t border-[var(--border-hairline)] w-full flex flex-col items-center gap-1.5">
+      <div class="mt-auto pt-4 border-t border-[var(--border-hairline)] w-full flex flex-col items-center gap-2">
         <a
           href="/settings"
           aria-label="Pengaturan"
-          class="group relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors {page.url.pathname.startsWith('/settings')
-            ? 'bg-[var(--bg-elevated)] text-[var(--accent)] border border-[var(--border-strong)]'
-            : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
+          class="group relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors {page.url.pathname.startsWith('/settings')
+            ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
         >
-          <Settings size={18} strokeWidth={1.5} />
+          <Settings size={17} strokeWidth={1.75} />
           <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
             Pengaturan
           </span>
@@ -157,8 +157,8 @@
       </div>
     {/if}
 
-    <main class="flex-1 px-4 py-6 md:px-8 md:py-8">
-      <div class="mx-auto max-w-6xl">
+    <main class="flex-1 px-4 py-5 md:px-7 md:py-6">
+      <div class="mx-auto max-w-[1400px]">
         {@render children()}
       </div>
     </main>

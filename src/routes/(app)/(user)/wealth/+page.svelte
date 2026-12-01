@@ -8,6 +8,9 @@
   import ConfirmDeleteModal from "$lib/components/ConfirmDeleteModal.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
   import LineChart from "$lib/components/LineChart.svelte";
+  import BarChart from "$lib/components/BarChart.svelte";
+  import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
+  import KpiCard from "$lib/components/KpiCard.svelte";
   import { Plus, Trash2, Camera } from "lucide-svelte";
 
   interface WealthCategory {
@@ -114,6 +117,24 @@
   const sortedSnapshots = $derived(
     [...($snapshotsQ.data ?? [])].sort((a, b) => a.period.localeCompare(b.period))
   );
+
+  // 5-Color Donut Slices (top 4 categories + Others in white)
+  const allocationSlices = $derived.by((): DonutSlice[] => {
+    const positives = ($categoriesQ.data ?? [])
+      .map((c) => ({ label: c.name, value: Math.max(0, parseFloat(c.currentAmount || "0")) }))
+      .filter((c) => c.value > 0)
+      .sort((a, b) => b.value - a.value);
+
+    if (positives.length <= 5) return positives;
+    const top4 = positives.slice(0, 4);
+    const othersSum = positives.slice(4).reduce((s, x) => s + x.value, 0);
+    return [...top4, { label: "Others", value: othersSum, color: "#f4f6f5" }];
+  });
+
+  let salaryInput = $state<number>(15000000);
+  const splitNeeds = $derived(Math.round((Number(salaryInput) || 0) * 0.5));
+  const splitWants = $derived(Math.round((Number(salaryInput) || 0) * 0.3));
+  const splitSave = $derived(Math.round((Number(salaryInput) || 0) * 0.2));
 </script>
 
 <div class="space-y-6">
@@ -138,7 +159,7 @@
       <button
         type="button"
         onclick={() => (showCreateModal = true)}
-        class="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-3.5 py-2 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity"
+        class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
       >
         <Plus size={16} strokeWidth={1.5} />
         <span>Tambah kategori</span>
@@ -146,16 +167,108 @@
     </div>
   </div>
 
-  {#if sortedSnapshots.length > 0}
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Riwayat total kekayaan</h2>
-      <LineChart
-        labels={sortedSnapshots.map((s) => s.period.slice(0, 10))}
-        values={sortedSnapshots.map((s) => s.items.reduce((acc, it) => acc + parseFloat(it.amount || "0"), 0))}
-        label="Total Kekayaan"
-      />
+  <!-- Top KPI Row matching Figma -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiCard
+      label="Total net worth"
+      value={$categoriesQ.isPending ? "..." : formatCurrency(totalWealth)}
+      badge="{($categoriesQ.data ?? []).length} pos"
+      tone="gain"
+    />
+    <KpiCard
+      label="Snapshot tercatat"
+      value={String(sortedSnapshots.length)}
+      badge="Bulanan"
+      tone="gain"
+    />
+    <KpiCard
+      label="Alokasi tabungan (20%)"
+      value={formatCurrency(splitSave)}
+      badge="Payday split"
+      tone="lime"
+    />
+    <KpiCard
+      label="Kebutuhan pokok (50%)"
+      value={formatCurrency(splitNeeds)}
+      badge="Estimasi"
+      tone="warn"
+    />
+  </div>
+
+  <!-- Visual Bento: Trend Chart + 5-Color Allocation Donut + Compact Lime Insight + Payday Split -->
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="lg:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Riwayat total kekayaan</h2>
+        {#if sortedSnapshots.length > 0}
+          <span class="rounded-md bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-ink)]">
+            {sortedSnapshots.length} snapshot tercatat
+          </span>
+        {/if}
+      </div>
+      {#if sortedSnapshots.length > 0}
+        <BarChart
+          labels={sortedSnapshots.map((s) => s.period.slice(0, 10))}
+          series={[
+            {
+              label: "Total Kekayaan",
+              values: sortedSnapshots.map((s) => s.items.reduce((acc, it) => acc + parseFloat(it.amount || "0"), 0)),
+              color: "#9cf82e",
+            },
+          ]}
+          heightClass="h-64"
+        />
+      {:else}
+        <EmptyState
+          title="Belum ada snapshot"
+          description="Klik Simpan snapshot untuk mulai melacak pertumbuhan kekayaan."
+        />
+      {/if}
     </div>
-  {/if}
+
+    <div class="flex flex-col gap-4">
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Alokasi kekayaan</h2>
+        {#if allocationSlices.length > 0}
+          <DonutChart
+            slices={allocationSlices}
+            centerLabel="Total"
+            centerValue={formatCurrency(totalWealth)}
+          />
+        {:else}
+          <p class="text-xs text-[var(--text-muted)]">Belum ada kategori bernilai positif.</p>
+        {/if}
+      </div>
+
+      <!-- Payday 50/30/20 Calculator + Compact Lime Strip -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-3">
+        <div class="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-[var(--accent-ink)]">
+          Payday split 50 / 30 / 20 — hitung cepat alokasi pemasukan
+        </div>
+        <input
+          type="number"
+          bind:value={salaryInput}
+          min={0}
+          placeholder="Nominal pemasukan (Rp)"
+          class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs tabular-nums text-[var(--text-primary)]"
+        />
+        <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div class="rounded-md bg-[var(--bg-elevated)] p-2">
+            <p class="text-[var(--text-muted)]">50% Needs</p>
+            <p class="mt-0.5 font-medium tabular-nums text-[var(--text-primary)]">{formatCurrency(splitNeeds)}</p>
+          </div>
+          <div class="rounded-md bg-[var(--bg-elevated)] p-2">
+            <p class="text-[var(--text-muted)]">30% Wants</p>
+            <p class="mt-0.5 font-medium tabular-nums text-[var(--text-primary)]">{formatCurrency(splitWants)}</p>
+          </div>
+          <div class="rounded-md bg-[var(--bg-elevated)] p-2">
+            <p class="text-[var(--text-muted)]">20% Save</p>
+            <p class="mt-0.5 font-medium tabular-nums text-[var(--positive)]">{formatCurrency(splitSave)}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
     <div class="border-b border-[var(--border-hairline)] px-5 py-3.5">
