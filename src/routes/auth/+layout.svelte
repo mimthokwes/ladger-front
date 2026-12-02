@@ -18,7 +18,7 @@
 
 {#if authStore.isLoading}
   <div class="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
-    Memuat Ladger...
+    Loading Ladger...
   </div>
 {:else if !authStore.isAuthenticated}
   {@render children()}

@@ -38,9 +38,9 @@ export function formatDate(dateInput: string | Date | null | undefined): string 
   if (!dateInput) return "-";
   const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   if (Number.isNaN(d.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
+  return new Intl.DateTimeFormat("en-US", {
     month: "short",
+    day: "2-digit",
     year: "numeric",
   }).format(d);
 }

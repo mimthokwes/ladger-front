@@ -11,6 +11,7 @@
   import { settingsStore } from "$lib/stores/settings.svelte";
   import { toast } from "$lib/stores/toast.svelte";
   import Modal from "$lib/components/Modal.svelte";
+  import DatePicker from "$lib/components/DatePicker.svelte";
   import ConfirmDeleteModal from "$lib/components/ConfirmDeleteModal.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
   import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
@@ -148,7 +149,7 @@
           symbol: c.symbol,
           name: c.name,
           type: "crypto",
-          badge: "Kripto",
+          badge: "Crypto",
         }));
 
       const stockRes = await api
@@ -163,7 +164,7 @@
           symbol: s.symbol,
           name: s.name,
           type: "stock",
-          badge: s.exchange ? `Saham · ${s.exchange}` : "Saham",
+          badge: s.exchange ? `Stock · ${s.exchange}` : "Stock",
           exchange: s.exchange,
         }));
 
@@ -441,7 +442,7 @@
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["investment", "instruments"] });
       invalidatePortfolioSummary();
-      toast.success("Instrumen ditambahkan");
+      toast.success("Instrument added");
       showInstModal = false;
       instSymbol = "";
       instName = "";
@@ -471,7 +472,7 @@
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["investment", "txs", selectedInst?.id] });
       invalidatePortfolioSummary();
-      toast.success(editingTxId !== null ? "Transaksi diperbarui" : "Transaksi dicatat");
+      toast.success(editingTxId !== null ? "Transaction updated" : "Transaction recorded");
       showTxModal = false;
       editingTxId = null;
       txQty = "";
@@ -499,7 +500,7 @@
         queryClient.invalidateQueries({ queryKey: ["investment", "txs", selectedInst?.id] });
       }
       invalidatePortfolioSummary();
-      toast.success("Berhasil dihapus");
+      toast.success("Deleted successfully");
       deleteTarget = null;
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
@@ -509,25 +510,42 @@
   const typeSlices = $derived.by((): DonutSlice[] => {
     const counts = new Map<string, number>();
     for (const inst of $instrumentsQ.data ?? []) {
-      const label = inst.type === "stock" ? "Saham" : inst.type === "crypto" ? "Kripto" : inst.type === "bond" ? "Obligasi" : "Others";
+      const label = inst.type === "stock" ? "Stocks" : inst.type === "crypto" ? "Crypto" : inst.type === "bond" ? "Bonds" : "Other";
       counts.set(label, (counts.get(label) ?? 0) + 1);
     }
     return [...counts.entries()].map(([label, value]) => ({ label, value }));
   });
 
-  // DCA What-If Simulator
+  // DCA What-If Simulator (Annuity Due — setoran awal bulan)
   let dcaMonthly = $state<number>(5000000);
   let dcaYears = $state<number>(5);
-  let dcaReturnPct = $state<number>(12);
+  let dcaReturnPct = $state<number>(8);
 
+  function formatDcaDots(val: number): string {
+    return val > 0 ? new Intl.NumberFormat("id-ID").format(val) : "";
+  }
+
+  function handleDcaMonthlyInput(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, "");
+    const parsed = digits ? Number(digits) : 0;
+    dcaMonthly = parsed;
+    input.value = formatDcaDots(parsed);
+  }
+
+  const dcaMonths = $derived(Math.max(1, Math.min(50, Number(dcaYears) || 1)) * 12);
+  const dcaPrincipal = $derived((Number(dcaMonthly) || 0) * dcaMonths);
   const dcaFutureValue = $derived.by(() => {
-    const pmt = Number(dcaMonthly) || 0;
-    const n = Math.max(1, Number(dcaYears) || 1) * 12;
-    const r = (Number(dcaReturnPct) || 0) / 100 / 12;
+    const pmt = Math.max(0, Number(dcaMonthly) || 0);
+    const n = dcaMonths;
+    const annual = Math.max(0, Math.min(100, Number(dcaReturnPct) || 0));
+    const r = annual / 100 / 12;
     if (r === 0) return pmt * n;
-    return Math.round(pmt * ((Math.pow(1 + r, n) - 1) / r));
+    return Math.round(pmt * ((Math.pow(1 + r, n) - 1) / r) * (1 + r));
   });
-  const dcaPrincipal = $derived((Number(dcaMonthly) || 0) * Math.max(1, Number(dcaYears) || 1) * 12);
+  const dcaGain = $derived(Math.max(0, dcaFutureValue - dcaPrincipal));
+  const dcaGainPct = $derived(dcaPrincipal > 0 ? (dcaGain / dcaPrincipal) * 100 : 0);
+  const dcaPrincipalRatio = $derived(dcaFutureValue > 0 ? Math.round((dcaPrincipal / dcaFutureValue) * 100) : 100);
 
   // Portfolio Summary with real live market value, unrealized/realized PnL, and monthly series
   interface HoldingSummary {
@@ -614,7 +632,7 @@
         class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
       >
         <Plus size={15} strokeWidth={1.5} />
-        <span>Tambah instrumen</span>
+        <span>Add instrument</span>
       </button>
       {#if selectedInst}
         <button
@@ -623,7 +641,7 @@
           class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
         >
           <Plus size={15} strokeWidth={1.75} />
-          <span>Catat transaksi</span>
+          <span>Record transaction</span>
         </button>
       {/if}
     </div>
@@ -673,7 +691,7 @@
       </div>
 
       {#if treemapItems.length === 0}
-        <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen & transaksi untuk melihat treemap.</p>
+        <p class="text-xs text-[var(--text-muted)]">Add instruments & transactions to view the allocation treemap.</p>
       {:else}
         <div class="grid flex-1 grid-cols-2 gap-2 min-h-[200px] sm:min-h-[210px]">
           {#if treemapItems[0]}
@@ -754,7 +772,7 @@
           heightClass="h-48 sm:h-52"
         />
       {:else}
-        <p class="text-xs text-[var(--text-muted)]">Belum ada riwayat transaksi untuk menampilkan grafik.</p>
+        <p class="text-xs text-[var(--text-muted)]">No transaction history yet to display the chart.</p>
       {/if}
     </div>
   </div>
@@ -762,7 +780,7 @@
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
       <div class="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-3">
-        <h2 class="text-sm font-medium text-[var(--text-primary)]">Portofolio</h2>
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Portfolio</h2>
         {#if reorderMode}
           <button
             type="button"
@@ -775,10 +793,10 @@
       </div>
 
       {#if $instrumentsQ.isPending}
-        <p class="p-4 text-sm text-[var(--text-muted)]">Memuat...</p>
+        <p class="p-4 text-sm text-[var(--text-muted)]">Loading...</p>
       {:else if orderedInstruments.length === 0}
         <div class="p-4">
-          <EmptyState title="Belum ada instrumen" description="Tambahkan ticker saham (misal BBCA.JK) atau kripto (BTC)." />
+          <EmptyState title="No instruments yet" description="Add a stock ticker (e.g. BBCA.JK) or crypto asset (BTC)." />
         </div>
       {:else}
         <div class="divide-y divide-[var(--border-hairline)]">
@@ -843,7 +861,7 @@
                     type="button"
                     onclick={() => (openMenuInstId = openMenuInstId === inst.id ? null : inst.id)}
                     class="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
-                    aria-label="Opsi instrumen"
+                    aria-label="Instrument options"
                   >
                     <MoreVertical size={15} strokeWidth={1.5} />
                   </button>
@@ -870,7 +888,7 @@
                         class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
                       >
                         <Trash2 size={14} strokeWidth={1.5} />
-                        <span>Hapus</span>
+                        <span>Delete</span>
                       </button>
                     </div>
                   {/if}
@@ -885,8 +903,8 @@
     <div class="lg:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
       {#if !selectedInst}
         <EmptyState
-          title="Pilih instrumen"
-          description="Pilih salah satu instrumen di sebelah kiri untuk melihat harga pasar dan riwayat transaksi."
+          title="Select an instrument"
+          description="Choose an instrument on the left to view live market prices and transaction history."
         />
       {:else}
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
@@ -898,7 +916,7 @@
           <div class="flex items-center gap-3">
             <div class="text-right tabular-nums">
               {#if loadingPrice}
-                <p class="text-sm text-[var(--text-muted)]">Mengambil harga...</p>
+                <p class="text-sm text-[var(--text-muted)]">Fetching price...</p>
               {:else if livePrice}
                 <p class="text-base font-semibold text-[var(--text-primary)]">
                   {formatRawCurrency(livePrice.price, livePrice.currency)}
@@ -909,7 +927,7 @@
                   </p>
                 {/if}
               {:else}
-                <p class="text-xs text-[var(--text-muted)]">Harga tidak tersedia</p>
+                <p class="text-xs text-[var(--text-muted)]">Price unavailable</p>
               {/if}
             </div>
 
@@ -917,7 +935,7 @@
               type="button"
               onclick={() => selectedInst && fetchLivePrice(selectedInst)}
               class="rounded-lg border border-[var(--border-strong)] p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
-              aria-label="Refresh harga"
+              aria-label="Refresh price"
             >
               <RefreshCw size={15} strokeWidth={1.5} />
             </button>
@@ -928,16 +946,16 @@
               class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 py-2 text-xs font-medium text-[#0d0e11]"
             >
               <Plus size={14} strokeWidth={1.5} />
-              <span>Catat transaksi</span>
+              <span>Record transaction</span>
             </button>
           </div>
         </div>
 
         <div class="mt-4">
           {#if $txsQ.isPending}
-            <p class="text-sm text-[var(--text-muted)]">Memuat transaksi...</p>
+            <p class="text-sm text-[var(--text-muted)]">Loading transactions...</p>
           {:else if ($txsQ.data ?? []).length === 0}
-            <p class="text-sm text-[var(--text-muted)]">Belum ada transaksi untuk instrumen ini.</p>
+            <p class="text-sm text-[var(--text-muted)]">No transactions recorded for this instrument yet.</p>
           {:else}
             <div class="divide-y divide-[var(--border-hairline)]">
               {#each $txsQ.data ?? [] as tx (tx.id)}
@@ -945,7 +963,7 @@
                   <div>
                     <p class="text-sm font-medium text-[var(--text-primary)]">
                       <span class={tx.type === "buy" ? "text-[var(--positive)]" : "text-[var(--danger)]"}>
-                        {tx.type === "buy" ? "Beli" : "Jual"}
+                        {tx.type === "buy" ? "Buy" : "Sell"}
                       </span>
                       <span class="ml-2 tabular-nums">{parseFloat(tx.quantity)} unit</span>
                     </p>
@@ -962,7 +980,7 @@
                         type="button"
                         onclick={() => (openMenuTxId = openMenuTxId === tx.id ? null : tx.id)}
                         class="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                        aria-label="Opsi transaksi"
+                        aria-label="Transaction options"
                       >
                         <MoreVertical size={14} strokeWidth={1.5} />
                       </button>
@@ -981,12 +999,12 @@
                             type="button"
                             onclick={() => {
                               openMenuTxId = null;
-                              deleteTarget = { kind: "tx", id: tx.id, label: `Transaksi #${tx.id}` };
+                              deleteTarget = { kind: "tx", id: tx.id, label: `Transaction #${tx.id}` };
                             }}
                             class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
                           >
                             <Trash2 size={13} strokeWidth={1.5} />
-                            <span>Hapus</span>
+                            <span>Delete</span>
                           </button>
                         </div>
                       {/if}
@@ -1019,49 +1037,131 @@
   <div class="grid gap-6 lg:grid-cols-2">
     <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
       <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-sm font-medium text-[var(--text-primary)]">Komposisi tipe instrumen</h2>
-        <span class="text-xs text-[var(--text-muted)]">{($instrumentsQ.data ?? []).length} aset terdaftar</span>
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Asset type breakdown</h2>
+        <span class="text-xs text-[var(--text-muted)]">{($instrumentsQ.data ?? []).length} assets tracked</span>
       </div>
       {#if typeSlices.length > 0}
         <DonutChart
           slices={typeSlices}
-          centerLabel="Instrumen"
+          centerLabel="Assets"
           centerValue={String(($instrumentsQ.data ?? []).length)}
         />
       {:else}
-        <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen untuk melihat grafik komposisi.</p>
+        <p class="text-xs text-[var(--text-muted)]">Add instruments to view the composition chart.</p>
       {/if}
     </div>
 
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-[var(--accent-ink)]">
-        <span class="text-xs font-semibold">DCA What-If Simulator</span>
-        <span class="text-sm font-semibold tabular-nums">Est: {formatCurrency(dcaFutureValue)}</span>
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-medium text-[var(--text-primary)]">DCA What-If Simulator</h2>
+          <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Simulate monthly contributions at the start of each month (monthly compounding)</p>
+        </div>
+        <span class="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+          {dcaMonths} mo
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        {#each [[1000000, "Rp 1M"], [2500000, "Rp 2.5M"], [5000000, "Rp 5M"], [10000000, "Rp 10M"]] as [presetVal, presetLabel]}
+          <button
+            type="button"
+            onclick={() => (dcaMonthly = presetVal as number)}
+            class="rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition {dcaMonthly === presetVal
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+              : 'border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}"
+          >
+            {presetLabel}
+          </button>
+        {/each}
       </div>
 
       <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <div>
-          <label for="dca-m" class="block text-[11px] text-[var(--text-muted)]">Nabung / bln (Rp)</label>
-          <input id="dca-m" type="number" bind:value={dcaMonthly} min={0} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+          <label for="dca-m" class="block text-[11px] font-medium text-[var(--text-secondary)]">Monthly / IDR</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-[11px] text-[var(--text-muted)]">Rp</span>
+            <input
+              id="dca-m"
+              type="text"
+              inputmode="numeric"
+              value={formatDcaDots(dcaMonthly)}
+              oninput={handleDcaMonthlyInput}
+              placeholder="5.000.000"
+              class="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pl-8 pr-2.5 py-2 font-mono text-xs tabular-nums text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            />
+          </div>
         </div>
         <div>
-          <label for="dca-y" class="block text-[11px] text-[var(--text-muted)]">Durasi (tahun)</label>
-          <input id="dca-y" type="number" bind:value={dcaYears} min={1} max={40} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+          <label for="dca-y" class="block text-[11px] font-medium text-[var(--text-secondary)]">Horizon</label>
+          <div class="relative mt-1">
+            <input
+              id="dca-y"
+              type="number"
+              bind:value={dcaYears}
+              min={1}
+              max={50}
+              class="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pl-2.5 pr-9 py-2 font-mono text-xs tabular-nums text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            />
+            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[11px] text-[var(--text-muted)]">yrs</span>
+          </div>
         </div>
         <div>
-          <label for="dca-r" class="block text-[11px] text-[var(--text-muted)]">Return / thn (%)</label>
-          <input id="dca-r" type="number" bind:value={dcaReturnPct} min={0} max={100} step={0.5} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+          <label for="dca-r" class="block text-[11px] font-medium text-[var(--text-secondary)]">Annual return</label>
+          <div class="relative mt-1">
+            <input
+              id="dca-r"
+              type="number"
+              bind:value={dcaReturnPct}
+              min={0}
+              max={100}
+              step={0.5}
+              class="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pl-2.5 pr-7 py-2 font-mono text-xs tabular-nums text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            />
+            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[11px] text-[var(--text-muted)]">%</span>
+          </div>
         </div>
       </div>
 
-      <p class="text-xs text-[var(--text-secondary)] tabular-nums">
-        Total modal: <span class="text-[var(--text-primary)] font-medium">{formatCurrency(dcaPrincipal)}</span> • Potensi compounding: <span class="text-[var(--positive)] font-medium">+{formatCurrency(Math.max(0, dcaFutureValue - dcaPrincipal))}</span>
-      </p>
+      <!-- Structured Result Breakdown -->
+      <div class="rounded-lg border border-[var(--accent)]/30 bg-[var(--bg-elevated)] p-3.5 space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p class="text-[11px] text-[var(--text-muted)]">Projected future value</p>
+            <p class="mt-0.5 font-mono text-lg font-bold tabular-nums text-[var(--accent)]">
+              {formatCurrency(dcaFutureValue)}
+            </p>
+          </div>
+          <span class="rounded-md bg-[var(--positive-subtle)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--positive)]">
+            +{dcaGainPct.toFixed(1)}% return
+          </span>
+        </div>
+
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)] flex">
+          <div class="h-full bg-[var(--text-muted)]/50 transition-all" style="width: {dcaPrincipalRatio}%"></div>
+          <div class="h-full bg-[var(--accent)] transition-all" style="width: {100 - dcaPrincipalRatio}%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+          <div class="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2">
+            <p class="text-[10px] text-[var(--text-muted)]">Total principal invested</p>
+            <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+              {formatCurrency(dcaPrincipal)}
+            </p>
+          </div>
+          <div class="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2">
+            <p class="text-[10px] text-[var(--text-muted)]">Estimated compound gain</p>
+            <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--positive)]">
+              +{formatCurrency(dcaGain)}
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<Modal open={showInstModal} title="Tambah instrumen" onclose={() => (showInstModal = false)}>
+<Modal open={showInstModal} title="Add instrument" onclose={() => (showInstModal = false)}>
   <form
     onsubmit={(e) => {
       e.preventDefault();
@@ -1070,7 +1170,7 @@
     class="space-y-4"
   >
     <div class="relative">
-      <label for="inst-sym" class="block text-sm text-[var(--text-secondary)]">Cari atau ketik Symbol / Ticker</label>
+      <label for="inst-sym" class="block text-xs font-medium text-[var(--text-secondary)]">Cari atau ketik Symbol / Ticker</label>
       <input
         id="inst-sym"
         type="text"
@@ -1080,10 +1180,10 @@
         required
         autocomplete="off"
         placeholder="Ketik misal BBCA, AAPL, atau BTC"
-        class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+        class="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
       />
       {#if searchingSymbols}
-        <p class="mt-1 text-xs text-[var(--text-muted)]">Mencari ticker saham & kripto...</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Searching stock & crypto tickers...</p>
       {/if}
       {#if suggestions.length > 0}
         <div
@@ -1112,39 +1212,59 @@
       {/if}
     </div>
     <div>
-      <label for="inst-name" class="block text-sm text-[var(--text-secondary)]">Nama</label>
+      <label for="inst-name" class="block text-xs font-medium text-[var(--text-secondary)]">Instrument name</label>
       <input
         id="inst-name"
         type="text"
         bind:value={instName}
         required
         placeholder="Bank Central Asia"
-        class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+        class="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
       />
     </div>
     <div>
-      <label for="inst-type" class="block text-sm text-[var(--text-secondary)]">Tipe</label>
-      <select
-        id="inst-type"
-        bind:value={instType}
-        class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
-      >
-        <option value="stock">Saham</option>
-        <option value="crypto">Kripto</option>
-        <option value="mutual_fund">Reksadana</option>
-        <option value="other">Lainnya</option>
-      </select>
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Instrument type</span>
+      <div class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {#each [
+          ["stock", "Stocks"],
+          ["crypto", "Crypto"],
+          ["mutual_fund", "Mutual Funds"],
+          ["other", "Other"],
+        ] as [val, label]}
+          <button
+            type="button"
+            onclick={() => (instType = val as "stock" | "crypto" | "mutual_fund" | "other")}
+            class="rounded-lg px-3 py-2 text-xs font-medium transition-colors {instType === val
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold'
+              : 'border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
+          >
+            {label}
+          </button>
+        {/each}
+      </div>
     </div>
-    <div class="flex justify-end gap-3 pt-2">
-      <button type="button" onclick={() => (showInstModal = false)} class="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm text-[var(--text-secondary)]">Batal</button>
-      <button type="submit" disabled={$createInstMut.isPending} class="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[#0d0e11]">Simpan</button>
+    <div class="flex justify-end gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+      <button
+        type="button"
+        onclick={() => (showInstModal = false)}
+        class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        disabled={$createInstMut.isPending}
+        class="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
+      >
+        {$createInstMut.isPending ? "Saving..." : "Save instrument"}
+      </button>
     </div>
   </form>
 </Modal>
 
 <Modal
   open={showTxModal}
-  title={`${editingTxId !== null ? "Edit" : "Catat"} transaksi ${selectedInst?.symbol ?? ""}`}
+  title={`${editingTxId !== null ? "Edit" : "Record"} ${selectedInst?.symbol ?? ""} transaction`}
   onclose={() => (showTxModal = false)}
 >
   <form
@@ -1156,20 +1276,38 @@
   >
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
-        <label for="tx-type" class="block text-sm text-[var(--text-secondary)]">Aksi</label>
-        <select id="tx-type" bind:value={txType} class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]">
-          <option value="buy">Beli</option>
-          <option value="sell">Jual</option>
-        </select>
+        <span class="block text-xs font-medium text-[var(--text-secondary)]">Aksi</span>
+        <div class="mt-1.5 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick={() => (txType = "buy")}
+            class="rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors {txType === 'buy'
+              ? 'border border-[var(--positive)]/40 bg-[var(--positive-subtle)] text-[var(--positive)]'
+              : 'border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}"
+          >
+            Buy
+          </button>
+          <button
+            type="button"
+            onclick={() => (txType = "sell")}
+            class="rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors {txType === 'sell'
+              ? 'border border-[var(--danger)]/40 bg-[var(--danger-subtle)] text-[var(--danger)]'
+              : 'border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}"
+          >
+            Sell
+          </button>
+        </div>
       </div>
       <div>
-        <label for="tx-date" class="block text-sm text-[var(--text-secondary)]">Tanggal</label>
-        <input id="tx-date" type="date" bind:value={txDate} required class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]" />
+        <label for="tx-date" class="block text-xs font-medium text-[var(--text-secondary)]">Tanggal</label>
+        <div class="mt-1.5">
+          <DatePicker id="tx-date" bind:value={txDate} />
+        </div>
       </div>
     </div>
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
-        <label for="tx-fee" class="block text-sm text-[var(--text-secondary)]">Biaya</label>
+        <label for="tx-fee" class="block text-sm text-[var(--text-secondary)]">Fee</label>
         <div class="mt-1.5 flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 focus-within:border-[var(--accent)]">
           <span class="mr-2 shrink-0 text-xs font-medium text-[var(--text-muted)]">{currencySymbol}</span>
           <input
@@ -1189,7 +1327,7 @@
         </div>
       </div>
       <div>
-        <label for="tx-price" class="block text-sm text-[var(--text-secondary)]">Harga</label>
+        <label for="tx-price" class="block text-sm text-[var(--text-secondary)]">Price</label>
         <div class="mt-1.5 flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 focus-within:border-[var(--accent)]">
           <span class="mr-2 shrink-0 text-xs font-medium text-[var(--text-muted)]">{currencySymbol}</span>
           <input
@@ -1210,7 +1348,7 @@
       </div>
     </div>
     <div>
-      <label for="tx-qty" class="block text-sm text-[var(--text-secondary)]">Jumlah didapat</label>
+      <label for="tx-qty" class="block text-sm text-[var(--text-secondary)]">Quantity acquired</label>
       <div class="mt-1.5 flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 focus-within:border-[var(--accent)]">
         <span class="mr-2 shrink-0 text-xs font-medium text-[var(--text-muted)]">{selectedInst?.symbol ?? ""}</span>
         <input
@@ -1223,31 +1361,43 @@
             txQty = (e.currentTarget as HTMLInputElement).value;
           }}
           required
-          placeholder="Otomatis dari Biaya ÷ Harga"
+          placeholder="Auto-calculated from Fee ÷ Price"
           class="w-full min-w-0 bg-transparent text-sm tabular-nums text-[var(--text-primary)] focus:outline-none"
         />
       </div>
     </div>
     <div>
-      <label for="tx-notes" class="block text-sm text-[var(--text-secondary)]">Catatan</label>
+      <label for="tx-notes" class="block text-sm text-[var(--text-secondary)]">Notes</label>
       <textarea
         id="tx-notes"
         rows={3}
         bind:value={txNotes}
-        placeholder="Catatan tambahan (opsional)"
+        placeholder="Additional notes (optional)"
         class="mt-1.5 w-full resize-y rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
       ></textarea>
     </div>
-    <div class="flex justify-end gap-3 pt-2">
-      <button type="button" onclick={() => (showTxModal = false)} class="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm text-[var(--text-secondary)]">Batal</button>
-      <button type="submit" disabled={$saveTxMut.isPending} class="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[#0d0e11]">Simpan</button>
+    <div class="flex justify-end gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+      <button
+        type="button"
+        onclick={() => (showTxModal = false)}
+        class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        disabled={$saveTxMut.isPending}
+        class="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
+      >
+        {$saveTxMut.isPending ? "Saving..." : "Save transaction"}
+      </button>
     </div>
   </form>
 </Modal>
 
 <ConfirmDeleteModal
   open={deleteTarget !== null}
-  message={`Yakin ingin menghapus "${deleteTarget?.label ?? ""}"?`}
+  message={`Are you sure you want to delete "${deleteTarget?.label ?? ""}"?`}
   isLoading={$deleteMut.isPending}
   oncancel={() => (deleteTarget = null)}
   onconfirm={() => deleteTarget && $deleteMut.mutate(deleteTarget)}

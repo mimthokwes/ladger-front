@@ -23,10 +23,10 @@
         password,
       });
       authStore.setUser(data.user);
-      toast.success("Akun berhasil dibuat");
+      toast.success("Account created successfully");
       goto("/dashboard");
     } catch (err) {
-      errorMsg = extractErrorMessage(err, "Gagal mendaftar");
+      errorMsg = extractErrorMessage(err, "Registration failed");
     } finally {
       submitting = false;
     }
@@ -39,8 +39,8 @@
       <BrandLogo />
     </div>
 
-    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Buat akun baru</h1>
-    <p class="mt-1 text-sm text-[var(--text-muted)]">Mulai catat keuangan, investasi, dan kesehatan kamu.</p>
+    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Create new account</h1>
+    <p class="mt-1 text-sm text-[var(--text-muted)]">Start tracking your wealth, investments, and health.</p>
 
     {#if errorMsg}
       <div class="mt-4 rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-subtle)] px-3 py-2.5 text-sm text-[var(--danger)]">
@@ -50,14 +50,14 @@
 
     <form onsubmit={handleSubmit} class="mt-5 space-y-4">
       <div>
-        <label for="name" class="block text-sm text-[var(--text-secondary)]">Nama</label>
+        <label for="name" class="block text-sm text-[var(--text-secondary)]">Name</label>
         <input
           id="name"
           type="text"
           bind:value={name}
           required
           minlength={2}
-          placeholder="Nama lengkap"
+          placeholder="Full name"
           class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
@@ -69,13 +69,13 @@
           type="email"
           bind:value={email}
           required
-          placeholder="nama@domain.com"
+          placeholder="name@domain.com"
           class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
 
       <div>
-        <label for="password" class="block text-sm text-[var(--text-secondary)]">Kata sandi</label>
+        <label for="password" class="block text-sm text-[var(--text-secondary)]">Password</label>
         <input
           id="password"
           type="password"
@@ -83,7 +83,7 @@
           required
           minlength={8}
           maxlength={72}
-          placeholder="Minimal 8 karakter"
+          placeholder="Minimum 8 characters"
           class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
@@ -91,15 +91,15 @@
       <button
         type="submit"
         disabled={submitting}
-        class="w-full rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity disabled:opacity-50"
+        class="w-full rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
       >
-        {submitting ? "Mendaftar..." : "Daftar"}
+        {submitting ? "Creating account..." : "Create account"}
       </button>
     </form>
 
     <p class="mt-5 text-center text-sm text-[var(--text-muted)]">
-      Sudah punya akun?
-      <a href="/auth/login" class="text-[var(--text-primary)] underline underline-offset-4">Masuk</a>
+      Already have an account?
+      <a href="/auth/login" class="text-[var(--text-primary)] underline underline-offset-4">Sign in</a>
     </p>
   </div>
 </div>

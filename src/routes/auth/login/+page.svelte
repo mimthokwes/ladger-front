@@ -18,10 +18,10 @@
     try {
       const { data } = await api.post<{ user: AuthUser }>("/auth/login", { email, password });
       authStore.setUser(data.user);
-      toast.success("Berhasil masuk");
+      toast.success("Signed in successfully");
       goto(data.user.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
-      errorMsg = extractErrorMessage(err, "Email atau kata sandi salah");
+      errorMsg = extractErrorMessage(err, "Invalid email or password");
     } finally {
       submitting = false;
     }
@@ -34,8 +34,8 @@
       <BrandLogo />
     </div>
 
-    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Masuk ke akun</h1>
-    <p class="mt-1 text-sm text-[var(--text-muted)]">Gunakan email dan kata sandi yang terdaftar.</p>
+    <h1 class="text-xl font-semibold text-[var(--text-primary)]">Sign in to your account</h1>
+    <p class="mt-1 text-sm text-[var(--text-muted)]">Use your registered email and password.</p>
 
     {#if errorMsg}
       <div class="mt-4 rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-subtle)] px-3 py-2.5 text-sm text-[var(--danger)]">
@@ -52,20 +52,20 @@
           bind:value={email}
           required
           autocomplete="email"
-          placeholder="nama@domain.com"
+          placeholder="name@domain.com"
           class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
 
       <div>
-        <label for="password" class="block text-sm text-[var(--text-secondary)]">Kata sandi</label>
+        <label for="password" class="block text-sm text-[var(--text-secondary)]">Password</label>
         <input
           id="password"
           type="password"
           bind:value={password}
           required
           autocomplete="current-password"
-          placeholder="Minimal 8 karakter"
+          placeholder="Minimum 8 characters"
           class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>
@@ -73,15 +73,15 @@
       <button
         type="submit"
         disabled={submitting}
-        class="w-full rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity disabled:opacity-50"
+        class="w-full rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
       >
-        {submitting ? "Memproses..." : "Masuk"}
+        {submitting ? "Signing in..." : "Sign in"}
       </button>
     </form>
 
     <p class="mt-5 text-center text-sm text-[var(--text-muted)]">
-      Belum punya akun?
-      <a href="/auth/register" class="text-[var(--text-primary)] underline underline-offset-4">Daftar</a>
+      Don't have an account?
+      <a href="/auth/register" class="text-[var(--text-primary)] underline underline-offset-4">Create one</a>
     </p>
   </div>
 </div>

@@ -59,7 +59,7 @@
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wealth", "categories"] });
-      toast.success("Kategori ditambahkan");
+      toast.success("Category added");
       showCreateModal = false;
       newName = "";
       newAmount = 0;
@@ -72,7 +72,7 @@
       api.patch(`/wealth/categories/${id}/amount`, { amount }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wealth", "categories"] });
-      toast.success("Nominal diperbarui");
+      toast.success("Amount updated");
       editingAmountId = null;
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
@@ -92,7 +92,7 @@
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wealth", "snapshots"] });
-      toast.success("Snapshot tersimpan");
+      toast.success("Snapshot saved");
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
@@ -104,7 +104,7 @@
         : api.delete(`/wealth/snapshots/${target.id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wealth"] });
-      toast.success("Berhasil dihapus");
+      toast.success("Deleted successfully");
       deleteTarget = null;
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
@@ -259,20 +259,25 @@
       snapshotTotals[0]
     );
 
-    const recentDeltas = snapshotTotals.slice(-4).map((cur, idx, arr) => {
-      const globalIdx = snapshotTotals.length - arr.length + idx;
-      const prevItem = globalIdx > 0 ? snapshotTotals[globalIdx - 1] : null;
-      const deltaPct =
-        prevItem && prevItem.total > 0
-          ? ((cur.total - prevItem.total) / prevItem.total) * 100
-          : null;
-      return {
-        monthYear: cur.monthYear,
-        total: cur.total,
-        deltaPct,
-        prevMonth: prevItem?.monthShort ?? null,
-      };
-    });
+    const transitions = Math.max(0, snapshotTotals.length - 1);
+    const avgMonthlyDelta = transitions > 0 ? totalGrowth / transitions : 0;
+
+    let positiveMonths = 0;
+    for (let i = 1; i < snapshotTotals.length; i++) {
+      if (snapshotTotals[i].total >= snapshotTotals[i - 1].total) {
+        positiveMonths++;
+      }
+    }
+    const consistencyPct = transitions > 0 ? Math.round((positiveMonths / transitions) * 100) : 0;
+
+    const drawdownPct = peak.total > 0 ? ((latest.total - peak.total) / peak.total) * 100 : 0;
+
+    const cats = ($categoriesQ.data ?? [])
+      .map((c) => ({ name: c.name, amount: parseFloat(c.currentAmount || "0") }))
+      .filter((c) => c.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+    const topCat = cats[0] ?? null;
+    const topCatShare = topCat && totalWealth > 0 ? (topCat.amount / totalWealth) * 100 : 0;
 
     return {
       count: snapshotTotals.length,
@@ -283,7 +288,13 @@
       lastDeltaPct,
       hasPrev: !!prev,
       peak,
-      recentDeltas,
+      transitions,
+      avgMonthlyDelta,
+      positiveMonths,
+      consistencyPct,
+      drawdownPct,
+      topCatName: topCat?.name ?? "-",
+      topCatShare,
     };
   });
 
@@ -295,12 +306,129 @@
     }).format(Math.abs(val));
     return `${sign}${formatted}%`;
   }
+
+  // Feature 3: Aset vs Kewajiban (Debt-to-Asset Ratio)
+  const assetLiabilityStats = $derived.by(() => {
+    let grossAssets = 0;
+    let totalLiabilities = 0;
+    let liquidCash = 0;
+
+    for (const c of $categoriesQ.data ?? []) {
+      const amt = parseFloat(c.currentAmount || "0");
+      if (c.type === "liability" || amt < 0) {
+        totalLiabilities += Math.abs(amt);
+      } else {
+        grossAssets += amt;
+        if (c.type === "cash") {
+          liquidCash += amt;
+        }
+      }
+    }
+
+    const debtRatio = grossAssets > 0 ? (totalLiabilities / grossAssets) * 100 : 0;
+    const assetPct = grossAssets + totalLiabilities > 0
+      ? Math.round((grossAssets / (grossAssets + totalLiabilities)) * 100)
+      : 100;
+
+    return { grossAssets, totalLiabilities, liquidCash, debtRatio, assetPct };
+  });
+
+  // Feature 4: Emergency Fund Runway
+  const MONTHLY_EXPENSE_KEY = "ladger.wealth.monthlyExpense";
+  function readInitialExpense(): number {
+    if (typeof window === "undefined") return 7500000;
+    const saved = Number(localStorage.getItem(MONTHLY_EXPENSE_KEY));
+    return Number.isFinite(saved) && saved > 0 ? saved : 7500000;
+  }
+
+  let monthlyExpense = $state<number>(readInitialExpense());
+  $effect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(MONTHLY_EXPENSE_KEY, String(monthlyExpense));
+    }
+  });
+
+  function handleExpenseInput(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, "");
+    const parsed = digits ? Number(digits) : 0;
+    monthlyExpense = parsed;
+    input.value = formatDots(parsed);
+  }
+
+  const runwayMonths = $derived(
+    monthlyExpense > 0 ? assetLiabilityStats.liquidCash / monthlyExpense : 0
+  );
+
+  // Feature 1: Perbandingan 2 Snapshot (Snapshot Diff)
+  let diffFromId = $state<number | null>(null);
+  let diffToId = $state<number | null>(null);
+
+  $effect(() => {
+    if (sortedSnapshots.length >= 2) {
+      if (diffFromId === null || !sortedSnapshots.some((s) => s.id === diffFromId)) {
+        diffFromId = sortedSnapshots[sortedSnapshots.length - 2].id;
+      }
+      if (diffToId === null || !sortedSnapshots.some((s) => s.id === diffToId)) {
+        diffToId = sortedSnapshots[sortedSnapshots.length - 1].id;
+      }
+    }
+  });
+
+  const snapshotDiff = $derived.by(() => {
+    if (sortedSnapshots.length < 2 || diffFromId === null || diffToId === null) return null;
+    const fromSnap = sortedSnapshots.find((s) => s.id === diffFromId);
+    const toSnap = sortedSnapshots.find((s) => s.id === diffToId);
+    if (!fromSnap || !toSnap) return null;
+
+    const map = new Map<number, { name: string; from: number; to: number }>();
+    for (const it of fromSnap.items) {
+      map.set(it.categoryId, {
+        name: it.category?.name ?? `Category #${it.categoryId}`,
+        from: parseFloat(it.amount || "0"),
+        to: 0,
+      });
+    }
+    for (const it of toSnap.items) {
+      const existing = map.get(it.categoryId);
+      if (existing) {
+        existing.to = parseFloat(it.amount || "0");
+      } else {
+        map.set(it.categoryId, {
+          name: it.category?.name ?? `Category #${it.categoryId}`,
+          from: 0,
+          to: parseFloat(it.amount || "0"),
+        });
+      }
+    }
+
+    const items = [...map.values()]
+      .map((row) => ({
+        ...row,
+        delta: row.to - row.from,
+        deltaPct: row.from !== 0 ? ((row.to - row.from) / Math.abs(row.from)) * 100 : null,
+      }))
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+    const fromTotal = fromSnap.items.reduce((s, i) => s + parseFloat(i.amount || "0"), 0);
+    const toTotal = toSnap.items.reduce((s, i) => s + parseFloat(i.amount || "0"), 0);
+    const netDelta = toTotal - fromTotal;
+    const netDeltaPct = fromTotal !== 0 ? (netDelta / Math.abs(fromTotal)) * 100 : 0;
+
+    return {
+      fromLabel: parsePeriodParts(fromSnap.period).monthYear,
+      toLabel: parsePeriodParts(toSnap.period).monthYear,
+      netDelta,
+      netDeltaPct,
+      items,
+    };
+  });
 </script>
 
 <div class="space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Kekayaan</h1>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Wealth</h1>
       <p class="mt-1 text-sm text-[var(--text-muted)]">
         Total saat ini: <span class="font-medium tabular-nums text-[var(--text-primary)]">{formatCurrency(totalWealth)}</span>
       </p>
@@ -314,7 +442,7 @@
         class="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border-strong)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
       >
         <Camera size={16} strokeWidth={1.5} />
-        <span>Simpan snapshot</span>
+        <span>Save snapshot</span>
       </button>
       <button
         type="button"
@@ -322,7 +450,7 @@
         class="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
       >
         <Plus size={16} strokeWidth={1.5} />
-        <span>Tambah kategori</span>
+        <span>Add category</span>
       </button>
     </div>
   </div>
@@ -339,21 +467,21 @@
         tone: "gain",
       },
       {
-        label: "Snapshot tercatat",
+        label: "Snapshots recorded",
         shortLabel: "Snapshot",
         value: String(sortedSnapshots.length),
-        badge: "Bulanan",
+        badge: "Monthly",
         tone: "gain",
       },
       {
-        label: savingsSplit ? `Alokasi ${savingsSplit.label} (${savingsSplit.pct}%)` : "Alokasi tabungan",
-        shortLabel: savingsSplit ? savingsSplit.label : "Tabungan",
+        label: savingsSplit ? `${savingsSplit.label} (${savingsSplit.pct}%)` : "Savings allocation",
+        shortLabel: savingsSplit ? savingsSplit.label : "Savings",
         value: formatCurrency(savingsSplit ? calcSplitAmount(savingsSplit.pct) : 0),
         badge: "Payday split",
         tone: "lime",
       },
       {
-        label: primarySplit ? `${primarySplit.label} (${primarySplit.pct}%)` : "Alokasi utama",
+        label: primarySplit ? `${primarySplit.label} (${primarySplit.pct}%)` : "Primary allocation",
         shortLabel: primarySplit ? primarySplit.label : "Utama",
         value: formatCurrency(primarySplit ? calcSplitAmount(primarySplit.pct) : 0),
         badge: "Estimasi",
@@ -366,13 +494,13 @@
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="lg:col-span-2 flex flex-col justify-between gap-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
       <div>
-        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Riwayat total kekayaan</h2>
+        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Net worth history</h2>
         {#if sortedSnapshots.length > 0}
           <BarChart
             labels={snapshotTotals.map((s) => s.monthYear)}
             series={[
               {
-                label: "Total Kekayaan",
+                label: "Total Net Worth",
                 values: snapshotTotals.map((s) => s.total),
                 color: "#9cf82e",
               },
@@ -381,8 +509,8 @@
           />
         {:else}
           <EmptyState
-            title="Belum ada snapshot"
-            description="Klik Simpan snapshot untuk mulai melacak pertumbuhan kekayaan."
+            title="No snapshots yet"
+            description="Click Save snapshot to start tracking your net worth growth."
           />
         {/if}
       </div>
@@ -401,7 +529,7 @@
             </div>
 
             <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
-              <p class="text-[11px] text-[var(--text-muted)]">Perubahan snapshot terakhir</p>
+              <p class="text-[11px] text-[var(--text-muted)]">Latest snapshot change</p>
               {#if snapshotStats.hasPrev}
                 <p class="mt-1 font-mono text-base font-semibold tabular-nums {snapshotStats.lastDeltaPct >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
                   {formatSignedPct(snapshotStats.lastDeltaPct)}
@@ -421,27 +549,51 @@
                 {formatCurrency(snapshotStats.peak.total)}
               </p>
               <p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                Periode {snapshotStats.peak.monthYear}
+                Period {snapshotStats.peak.monthYear}
               </p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {#each snapshotStats.recentDeltas as item}
-              <div class="rounded-md bg-[var(--bg-elevated)] px-2.5 py-2">
-                <p class="font-mono text-[10px] text-[var(--text-muted)]">{item.monthYear}</p>
-                <p class="mt-0.5 font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
-                  {formatCurrency(item.total)}
-                </p>
-                {#if item.deltaPct !== null}
-                  <p class="font-mono text-[10px] tabular-nums {item.deltaPct >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
-                    {formatSignedPct(item.deltaPct)} dari {item.prevMonth}
-                  </p>
-                {:else}
-                  <p class="font-mono text-[10px] text-[var(--text-muted)]">Baseline</p>
-                {/if}
-              </div>
-            {/each}
+            <div class="rounded-md bg-[var(--bg-elevated)] px-3 py-2.5">
+              <p class="font-mono text-[10px] text-[var(--text-muted)]">Monthly average</p>
+              <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums {snapshotStats.avgMonthlyDelta >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                {snapshotStats.avgMonthlyDelta >= 0 ? "+" : "-"}{formatCurrency(Math.abs(snapshotStats.avgMonthlyDelta))}
+              </p>
+              <p class="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                {snapshotStats.transitions > 0 ? `Across ${snapshotStats.transitions} periods` : "Need 2 snapshots"}
+              </p>
+            </div>
+
+            <div class="rounded-md bg-[var(--bg-elevated)] px-3 py-2.5">
+              <p class="font-mono text-[10px] text-[var(--text-muted)]">Konsistensi naik</p>
+              <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+                {snapshotStats.positiveMonths}/{snapshotStats.transitions} bulan
+              </p>
+              <p class="mt-0.5 font-mono text-[10px] text-[var(--positive)]">
+                {snapshotStats.consistencyPct}% positif
+              </p>
+            </div>
+
+            <div class="rounded-md bg-[var(--bg-elevated)] px-3 py-2.5">
+              <p class="font-mono text-[10px] text-[var(--text-muted)]">Posisi vs ATH</p>
+              <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums {snapshotStats.drawdownPct === 0 ? 'text-[var(--accent)]' : 'text-[var(--warning)]'}">
+                {snapshotStats.drawdownPct === 0 ? "Di puncak" : formatSignedPct(snapshotStats.drawdownPct)}
+              </p>
+              <p class="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                {snapshotStats.drawdownPct === 0 ? "Rekor tertinggi baru" : `Dari ${snapshotStats.peak.monthYear}`}
+              </p>
+            </div>
+
+            <div class="rounded-md bg-[var(--bg-elevated)] px-3 py-2.5">
+              <p class="font-mono text-[10px] text-[var(--text-muted)]">Largest asset</p>
+              <p class="mt-0.5 truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
+                {snapshotStats.topCatName}
+              </p>
+              <p class="mt-0.5 font-mono text-[10px] text-[var(--accent)]">
+                {snapshotStats.topCatShare.toFixed(1)}% dari total
+              </p>
+            </div>
           </div>
         </div>
       {/if}
@@ -449,7 +601,7 @@
 
     <div class="flex flex-col gap-4">
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Alokasi kekayaan</h2>
+        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Wealth allocation</h2>
         {#if allocationSlices.length > 0}
           <DonutChart
             slices={allocationSlices}
@@ -457,21 +609,21 @@
             centerValue={formatCurrency(totalWealth)}
           />
         {:else}
-          <p class="text-xs text-[var(--text-muted)]">Belum ada kategori bernilai positif.</p>
+          <p class="text-xs text-[var(--text-muted)]">No positive asset categories yet.</p>
         {/if}
       </div>
 
       <!-- Custom Payday Split Calculator -->
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-[var(--accent-ink)]">
-          <span class="text-xs font-semibold">Payday split — atur alokasi</span>
+          <span class="text-xs font-semibold">Payday split — manage allocation</span>
           <button
             type="button"
             onclick={addSplitItem}
             class="inline-flex items-center gap-1 rounded-md bg-[var(--accent-ink)] px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:opacity-90 transition-opacity"
           >
             <Plus size={12} strokeWidth={2} />
-            <span>Tambah</span>
+            <span>Add</span>
           </button>
         </div>
 
@@ -482,14 +634,14 @@
             inputmode="numeric"
             value={formatDots(salaryInput)}
             oninput={handleSalaryInput}
-            placeholder="Nominal pemasukan"
+            placeholder="Monthly income"
             class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] pl-9 pr-3 py-1.5 font-mono text-xs tabular-nums text-[var(--text-primary)]"
           />
         </div>
 
         {#if paydaySplits.length === 0}
           <p class="py-2 text-center text-xs text-[var(--text-muted)]">
-            Belum ada pos alokasi. Klik <span class="text-[var(--text-primary)]">Tambah</span> untuk membuat.
+            No allocation items yet. Click <span class="text-[var(--text-primary)]">Add</span> to create one.
           </p>
         {:else}
           <div class="space-y-2">
@@ -499,7 +651,7 @@
                   type="text"
                   bind:value={item.label}
                   placeholder="Label"
-                  aria-label="Label alokasi"
+                  aria-label="Allocation label"
                   class="min-w-[100px] flex-1 rounded border border-transparent bg-transparent px-1.5 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:bg-[var(--bg-canvas)] focus:outline-none"
                 />
 
@@ -510,7 +662,7 @@
                     min={0}
                     max={100}
                     step="any"
-                    aria-label="Persentase alokasi"
+                    aria-label="Allocation percentage"
                     class="w-11 bg-transparent text-right font-mono text-xs tabular-nums text-[var(--text-primary)] focus:outline-none"
                   />
                   <span class="ml-0.5 font-mono text-[11px] text-[var(--text-muted)]">%</span>
@@ -523,7 +675,7 @@
                 <button
                   type="button"
                   onclick={() => removeSplitItem(item.id)}
-                  aria-label="Hapus pos {item.label}"
+                  aria-label="Delete item {item.label}"
                   class="shrink-0 rounded p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--danger)] transition-colors"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />
@@ -534,7 +686,7 @@
         {/if}
 
         <div class="flex items-center justify-between border-t border-[var(--border-hairline)] pt-2 text-[11px]">
-          <span class="text-[var(--text-muted)]">Total alokasi</span>
+          <span class="text-[var(--text-muted)]">Total allocation</span>
           <span class="font-mono font-medium tabular-nums {totalSplitPct === 100 ? 'text-[var(--positive)]' : 'text-[var(--warning)]'}">
             {totalSplitPct}%{#if totalSplitPct < 100}&nbsp;(kurang {100 - totalSplitPct}%){:else if totalSplitPct > 100}&nbsp;(lebih {totalSplitPct - 100}%){/if}
           </span>
@@ -543,16 +695,186 @@
     </div>
   </div>
 
+  <!-- Aset vs Kewajiban, Emergency Runway & Snapshot Diff -->
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="space-y-4">
+      <!-- Aset vs Kewajiban -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-medium text-[var(--text-primary)]">Assets vs Liabilities</h2>
+          <span
+            class="rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold {assetLiabilityStats.debtRatio < 30
+              ? 'bg-[var(--positive-subtle)] text-[var(--positive)]'
+              : assetLiabilityStats.debtRatio <= 50
+                ? 'bg-[var(--warning-subtle)] text-[var(--warning)]'
+                : 'bg-[var(--danger-subtle)] text-[var(--danger)]'}"
+          >
+            Debt ratio {assetLiabilityStats.debtRatio.toFixed(1)}%
+          </span>
+        </div>
+
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)] flex">
+          <div class="h-full bg-[var(--accent)]" style="width: {assetLiabilityStats.assetPct}%"></div>
+          <div class="h-full bg-[var(--danger)]" style="width: {100 - assetLiabilityStats.assetPct}%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5">
+            <p class="text-[10px] text-[var(--text-muted)]">Gross assets</p>
+            <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+              {formatCurrency(assetLiabilityStats.grossAssets)}
+            </p>
+          </div>
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5">
+            <p class="text-[10px] text-[var(--text-muted)]">Total liabilities</p>
+            <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums {assetLiabilityStats.totalLiabilities > 0 ? 'text-[var(--danger)]' : 'text-[var(--text-secondary)]'}">
+              {formatCurrency(assetLiabilityStats.totalLiabilities)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ketahanan Dana Darurat (Emergency Runway) -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-medium text-[var(--text-primary)]">Emergency fund runway</h2>
+            <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">From total liquid cash / bank</p>
+          </div>
+          <span
+            class="rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {runwayMonths >= 6
+              ? 'bg-[var(--positive-subtle)] text-[var(--positive)]'
+              : runwayMonths >= 3
+                ? 'bg-[var(--warning-subtle)] text-[var(--warning)]'
+                : 'bg-[var(--danger-subtle)] text-[var(--danger)]'}"
+          >
+            {runwayMonths.toFixed(1)} bln
+          </span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-[11px]">
+            <label for="runway-exp" class="text-[var(--text-secondary)]">Pengeluaran / bulan</label>
+            {#if primarySplit}
+              <button
+                type="button"
+                onclick={() => (monthlyExpense = calcSplitAmount(primarySplit.pct))}
+                class="text-[10px] font-medium text-[var(--accent)] hover:underline"
+              >
+                Pakai {primarySplit.label}
+              </button>
+            {/if}
+          </div>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--text-muted)]">Rp</span>
+            <input
+              id="runway-exp"
+              type="text"
+              inputmode="numeric"
+              value={formatDots(monthlyExpense)}
+              oninput={handleExpenseInput}
+              placeholder="7.500.000"
+              class="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pl-9 pr-3 py-2 font-mono text-xs tabular-nums text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-[11px]">
+          <span class="text-[var(--text-muted)]">Total liquid cash</span>
+          <span class="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+            {formatCurrency(assetLiabilityStats.liquidCash)}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Perbandingan Snapshot (Snapshot Diff) -->
+    <div class="lg:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-medium text-[var(--text-primary)]">Snapshot comparison</h2>
+          <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Compare category changes between two periods</p>
+        </div>
+
+        {#if sortedSnapshots.length >= 2}
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              bind:value={diffFromId}
+              aria-label="Base snapshot"
+              class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              {#each sortedSnapshots as snap}
+                <option value={snap.id}>{parsePeriodParts(snap.period).monthYear}</option>
+              {/each}
+            </select>
+            <span class="text-xs text-[var(--text-muted)]">→</span>
+            <select
+              bind:value={diffToId}
+              aria-label="Comparison snapshot"
+              class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              {#each sortedSnapshots as snap}
+                <option value={snap.id}>{parsePeriodParts(snap.period).monthYear}</option>
+              {/each}
+            </select>
+          </div>
+        {/if}
+      </div>
+
+      {#if !snapshotDiff}
+        <EmptyState
+          title="Butuh minimal 2 snapshot"
+          description="Save at least two monthly snapshots to compare category changes."
+        />
+      {:else}
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
+          <span class="text-xs text-[var(--text-secondary)]">
+            Selisih bersih ({snapshotDiff.fromLabel} → {snapshotDiff.toLabel})
+          </span>
+          <div class="flex items-center gap-2 font-mono text-xs font-semibold tabular-nums">
+            <span class={snapshotDiff.netDelta >= 0 ? "text-[var(--positive)]" : "text-[var(--danger)]"}>
+              {snapshotDiff.netDelta >= 0 ? "+" : "-"}{formatCurrency(Math.abs(snapshotDiff.netDelta))}
+            </span>
+            <span class="rounded px-1.5 py-0.5 text-[10px] {snapshotDiff.netDelta >= 0 ? 'bg-[var(--positive-subtle)] text-[var(--positive)]' : 'bg-[var(--danger-subtle)] text-[var(--danger)]'}">
+              {formatSignedPct(snapshotDiff.netDeltaPct)}
+            </span>
+          </div>
+        </div>
+
+        <div class="divide-y divide-[var(--border-hairline)]">
+          {#each snapshotDiff.items as item}
+            <div class="flex items-center justify-between gap-3 py-2.5 text-xs">
+              <div class="min-w-0">
+                <p class="truncate font-medium text-[var(--text-primary)]">{item.name}</p>
+                <p class="mt-0.5 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                  {formatCurrency(item.from)} → {formatCurrency(item.to)}
+                </p>
+              </div>
+              <div class="shrink-0 text-right font-mono tabular-nums">
+                <p class="font-semibold {item.delta > 0 ? 'text-[var(--positive)]' : item.delta < 0 ? 'text-[var(--danger)]' : 'text-[var(--text-muted)]'}">
+                  {item.delta > 0 ? "+" : item.delta < 0 ? "-" : ""}{formatCurrency(Math.abs(item.delta))}
+                </p>
+                {#if item.deltaPct !== null}
+                  <p class="text-[10px] text-[var(--text-muted)]">{formatSignedPct(item.deltaPct)}</p>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  </div>
+
   <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
     <div class="border-b border-[var(--border-hairline)] px-5 py-3.5">
-      <h2 class="text-sm font-medium text-[var(--text-primary)]">Daftar kategori</h2>
+      <h2 class="text-sm font-medium text-[var(--text-primary)]">Category list</h2>
     </div>
 
     {#if $categoriesQ.isPending}
-      <p class="p-5 text-sm text-[var(--text-muted)]">Memuat kategori...</p>
+      <p class="p-5 text-sm text-[var(--text-muted)]">Loading categories...</p>
     {:else if ($categoriesQ.data ?? []).length === 0}
       <div class="p-5">
-        <EmptyState title="Belum ada kategori" description="Tambahkan akun kas, tabungan, atau aset lainnya." />
+        <EmptyState title="No categories yet" description="Add cash accounts, savings, investments, or other assets." />
       </div>
     {:else}
       <div class="divide-y divide-[var(--border-hairline)]">
@@ -582,14 +904,14 @@
                     type="submit"
                     class="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[#0d0e11]"
                   >
-                    Simpan
+                    Save
                   </button>
                   <button
                     type="button"
                     onclick={() => (editingAmountId = null)}
                     class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   >
-                    Batal
+                    Cancel
                   </button>
                 </form>
               {:else}
@@ -609,7 +931,7 @@
                 type="button"
                 onclick={() => (deleteTarget = { kind: "category", id: cat.id, name: cat.name })}
                 class="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--danger)] transition-colors"
-                aria-label="Hapus kategori"
+                aria-label="Delete category"
               >
                 <Trash2 size={15} strokeWidth={1.5} />
               </button>
@@ -623,7 +945,7 @@
   {#if ($snapshotsQ.data ?? []).length > 0}
     <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
       <div class="border-b border-[var(--border-hairline)] px-5 py-3.5">
-        <h2 class="text-sm font-medium text-[var(--text-primary)]">Snapshot bulanan</h2>
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Monthly snapshots</h2>
       </div>
       <div class="divide-y divide-[var(--border-hairline)]">
         {#each $snapshotsQ.data ?? [] as snap (snap.id)}
@@ -642,7 +964,7 @@
                 onclick={() =>
                   (deleteTarget = { kind: "snapshot", id: snap.id, name: formatDate(snap.period) })}
                 class="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--danger)] transition-colors"
-                aria-label="Hapus snapshot"
+                aria-label="Delete snapshot"
               >
                 <Trash2 size={15} strokeWidth={1.5} />
               </button>
@@ -654,7 +976,7 @@
   {/if}
 </div>
 
-<Modal open={showCreateModal} title="Tambah kategori kekayaan" onclose={() => (showCreateModal = false)}>
+<Modal open={showCreateModal} title="Add wealth category" onclose={() => (showCreateModal = false)}>
   <form
     onsubmit={(e) => {
       e.preventDefault();
@@ -663,54 +985,69 @@
     class="space-y-4"
   >
     <div>
-      <label for="cat-name" class="block text-sm text-[var(--text-secondary)]">Nama kategori</label>
+      <label for="cat-name" class="block text-xs font-medium text-[var(--text-secondary)]">Category name</label>
       <input
         id="cat-name"
         type="text"
         bind:value={newName}
         required
         placeholder="Misal: Rekening BCA"
-        class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+        class="mt-1.5 w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
       />
     </div>
+
     <div>
-      <label for="cat-type" class="block text-sm text-[var(--text-secondary)]">Tipe</label>
-      <select
-        id="cat-type"
-        bind:value={newType}
-        class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
-      >
-        <option value="cash">Kas / Bank</option>
-        <option value="investment">Investasi</option>
-        <option value="property">Properti</option>
-        <option value="liability">Kewajiban</option>
-        <option value="other">Lainnya</option>
-      </select>
+      <span class="block text-xs font-medium text-[var(--text-secondary)]">Asset type</span>
+      <div class="mt-1.5 grid grid-cols-3 gap-2">
+        {#each [
+          ["cash", "Cash / Bank"],
+          ["investment", "Investment"],
+          ["property", "Property"],
+          ["liability", "Liability"],
+          ["other", "Other"],
+        ] as [val, label]}
+          <button
+            type="button"
+            onclick={() => (newType = val)}
+            class="rounded-lg px-3 py-2 text-xs font-medium transition-colors {newType === val
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-semibold'
+              : 'border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
+          >
+            {label}
+          </button>
+        {/each}
+      </div>
     </div>
+
     <div>
-      <label for="cat-amt" class="block text-sm text-[var(--text-secondary)]">Nominal awal (IDR)</label>
-      <input
-        id="cat-amt"
-        type="number"
-        step="any"
-        bind:value={newAmount}
-        class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm tabular-nums text-[var(--text-primary)]"
-      />
+      <label for="cat-amt" class="block text-xs font-medium text-[var(--text-secondary)]">Initial amount (IDR)</label>
+      <div class="relative mt-1.5">
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--text-muted)]">Rp</span>
+        <input
+          id="cat-amt"
+          type="number"
+          step="any"
+          bind:value={newAmount}
+          placeholder="0"
+          class="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pl-9 pr-3.5 py-2.5 font-mono text-sm tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+        />
+      </div>
     </div>
-    <div class="flex justify-end gap-3 pt-2">
+
+    <div class="flex justify-end gap-2.5 border-t border-[var(--border-hairline)] pt-4">
       <button
         type="button"
         onclick={() => (showCreateModal = false)}
-        class="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-sm text-[var(--text-secondary)]"
+        class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
       >
-        Batal
+        Cancel
       </button>
       <button
         type="submit"
         disabled={$createCategoryMut.isPending}
-        class="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[#0d0e11]"
+        class="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
       >
-        {$createCategoryMut.isPending ? "Menyimpan..." : "Simpan"}
+        {$createCategoryMut.isPending ? "Saving..." : "Save category"}
       </button>
     </div>
   </form>
@@ -718,7 +1055,7 @@
 
 <ConfirmDeleteModal
   open={deleteTarget !== null}
-  message={`Yakin ingin menghapus "${deleteTarget?.name ?? ""}"?`}
+  message={`Are you sure you want to delete "${deleteTarget?.name ?? ""}"?`}
   isLoading={$deleteMut.isPending}
   oncancel={() => (deleteTarget = null)}
   onconfirm={() => deleteTarget && $deleteMut.mutate(deleteTarget)}

@@ -27,20 +27,20 @@
   let mobileOpen = $state(false);
 
   const userNav = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/wealth", label: "Kekayaan", icon: Wallet },
-    { href: "/investment", label: "Investasi", icon: TrendingUp },
-    { href: "/documents", label: "Dokumen", icon: FileLock2 },
-    { href: "/health", label: "Kesehatan", icon: HeartPulse },
+    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+    { href: "/wealth", label: "Wealth", icon: Wallet },
+    { href: "/investment", label: "Investment", icon: TrendingUp },
+    { href: "/documents", label: "Documents", icon: FileLock2 },
+    { href: "/health", label: "Health", icon: HeartPulse },
   ];
 
-  const adminNav = [{ href: "/admin", label: "Portal Admin", icon: Shield }];
+  const adminNav = [{ href: "/admin", label: "Admin Portal", icon: Shield }];
 
   const navItems = $derived(authStore.isAdmin ? adminNav : userNav);
 
   async function handleLogout() {
     await authStore.logout();
-    toast.success("Berhasil keluar");
+    toast.success("Logged out");
     goto("/auth/login");
   }
 </script>
@@ -78,26 +78,26 @@
       <div class="mt-auto pt-4 border-t border-[var(--border-hairline)] w-full flex flex-col items-center gap-2">
         <a
           href="/settings"
-          aria-label="Pengaturan"
+          aria-label="Settings"
           class="group relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors {page.url.pathname.startsWith('/settings')
             ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
             : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
         >
           <Settings size={17} strokeWidth={1.75} />
           <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-            Pengaturan
+            Settings
           </span>
         </a>
 
         <button
           type="button"
           onclick={handleLogout}
-          aria-label="Keluar"
+          aria-label="Logout"
           class="group relative flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--danger)] transition-colors"
         >
           <LogOut size={18} strokeWidth={1.5} />
           <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-            Keluar{authStore.user?.name ? ` (${authStore.user.name})` : ""}
+            Logout{authStore.user?.name ? ` (${authStore.user.name})` : ""}
           </span>
         </button>
       </div>
@@ -117,7 +117,7 @@
       >
         {#if mobileOpen}
           <X size={18} strokeWidth={1.75} />
-          <span>Tutup</span>
+          <span>Close</span>
         {:else}
           <Menu size={18} strokeWidth={1.75} />
           <span>Menu</span>
@@ -150,7 +150,7 @@
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'}"
           >
             <Settings size={17} strokeWidth={1.75} />
-            <span>Pengaturan</span>
+            <span>Settings</span>
           </a>
           <button
             type="button"
@@ -158,7 +158,7 @@
             class="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-[var(--danger)] hover:bg-[var(--bg-hover)]"
           >
             <LogOut size={17} strokeWidth={1.75} />
-            <span>Keluar</span>
+            <span>Logout</span>
           </button>
         </div>
       </div>

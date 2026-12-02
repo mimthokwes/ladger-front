@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import { ACCENT_THEMES, settingsStore } from "$lib/stores/settings.svelte";
   import {
     Chart,
     LineController,
@@ -32,10 +33,15 @@
   let {
     labels,
     values,
-    label = "Nilai",
-    accentColor = "#9cf82e",
+    label = "Value",
+    accentColor,
     heightClass = "h-64",
   }: Props = $props();
+
+  const resolvedColor = $derived(accentColor ?? settingsStore.accentHex);
+  const resolvedFill = $derived(
+    accentColor ? "rgba(156, 248, 46, 0.08)" : ACCENT_THEMES[settingsStore.accentTheme].subtle
+  );
 
   let canvas: HTMLCanvasElement;
   let chart: Chart | null = null;
@@ -54,12 +60,12 @@
           {
             label,
             data: values,
-            borderColor: accentColor,
-            backgroundColor: "rgba(156, 248, 46, 0.08)",
+            borderColor: resolvedColor,
+            backgroundColor: resolvedFill,
             borderWidth: 2,
             pointRadius: 3,
             pointHoverRadius: 5,
-            pointBackgroundColor: accentColor,
+            pointBackgroundColor: resolvedColor,
             fill: true,
             tension: 0.25,
           },
@@ -102,6 +108,8 @@
   $effect(() => {
     labels;
     values;
+    resolvedColor;
+    resolvedFill;
     if (canvas) renderChart();
   });
 

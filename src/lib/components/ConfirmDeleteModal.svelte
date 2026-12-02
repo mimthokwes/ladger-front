@@ -12,7 +12,7 @@
 
   let {
     open,
-    title = "Konfirmasi hapus",
+    title = "Confirm deletion",
     message,
     isLoading = false,
     onconfirm,
@@ -30,7 +30,7 @@
       disabled={isLoading}
       class="rounded-lg border border-[var(--border-strong)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
     >
-      Batal
+      Cancel
     </button>
     <button
       type="button"
@@ -38,7 +38,7 @@
       disabled={isLoading}
       class="rounded-lg bg-[var(--danger)] px-4 py-2 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity disabled:opacity-50"
     >
-      {isLoading ? "Menghapus..." : "Hapus"}
+      {isLoading ? "Deleting..." : "Delete"}
     </button>
   </div>
 </Modal>

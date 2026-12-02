@@ -45,7 +45,7 @@
     mutationFn: async (id: number) => api.delete(`/admin/users/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin"] });
-      toast.success("Pengguna dihapus");
+      toast.success("User deleted");
       deleteTarget = null;
     },
     onError: (err) => toast.error(extractErrorMessage(err)),
@@ -57,8 +57,8 @@
 <div class="space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Portal Admin</h1>
-      <p class="mt-1 text-sm text-[var(--text-muted)]">Statistik sistem, manajemen pengguna, dan ekspor backup database.</p>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">Admin Portal</h1>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">System statistics, user management, and database backup export.</p>
     </div>
 
     <a
@@ -68,37 +68,37 @@
       class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
     >
       <Download size={16} strokeWidth={1.5} />
-      <span>Unduh backup JSON</span>
+      <span>Download JSON backup</span>
     </a>
   </div>
 
   {#if $statsQ.data}
     <div class="grid gap-4 sm:grid-cols-3">
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-        <p class="text-sm text-[var(--text-secondary)]">Total pengguna</p>
+        <p class="text-sm text-[var(--text-secondary)]">Total users</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{$statsQ.data.users.total}</p>
         <p class="mt-1 text-xs text-[var(--text-muted)]">{$statsQ.data.users.admins} admin · {$statsQ.data.users.standard} user</p>
       </div>
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-        <p class="text-sm text-[var(--text-secondary)]">Dokumen tersimpan</p>
+        <p class="text-sm text-[var(--text-secondary)]">Stored documents</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{$statsQ.data.platform.documents}</p>
         <p class="mt-1 text-xs text-[var(--text-muted)]">{formatBytes($statsQ.data.platform.totalStorageBytes)}</p>
       </div>
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-        <p class="text-sm text-[var(--text-secondary)]">Memori server</p>
+        <p class="text-sm text-[var(--text-secondary)]">Server memory</p>
         <p class="mt-2 text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{$statsQ.data.system.memoryUsageMB} MB</p>
-        <p class="mt-1 text-xs text-[var(--text-muted)]">Uptime {$statsQ.data.system.uptimeSeconds} dtk</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Uptime {$statsQ.data.system.uptimeSeconds}s</p>
       </div>
     </div>
   {/if}
 
   <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
     <div class="border-b border-[var(--border-hairline)] px-5 py-3.5">
-      <h2 class="text-sm font-medium text-[var(--text-primary)]">Daftar pengguna</h2>
+      <h2 class="text-sm font-medium text-[var(--text-primary)]">User directory</h2>
     </div>
 
     {#if $usersQ.isPending}
-      <p class="p-5 text-sm text-[var(--text-muted)]">Memuat...</p>
+      <p class="p-5 text-sm text-[var(--text-muted)]">Loading...</p>
     {:else}
       <div class="divide-y divide-[var(--border-hairline)]">
         {#each $usersQ.data ?? [] as u (u.id)}
@@ -116,7 +116,7 @@
               type="button"
               onclick={() => (deleteTarget = u)}
               class="shrink-0 rounded p-2 text-[var(--text-muted)] hover:text-[var(--danger)]"
-              aria-label="Hapus pengguna"
+              aria-label="Delete user"
             >
               <Trash2 size={15} strokeWidth={1.5} />
             </button>
@@ -129,7 +129,7 @@
 
 <ConfirmDeleteModal
   open={deleteTarget !== null}
-  message={`Yakin ingin menghapus pengguna "${deleteTarget?.email ?? ""}"?`}
+  message={`Are you sure you want to delete user "${deleteTarget?.email ?? ""}"?`}
   isLoading={$deleteUserMut.isPending}
   oncancel={() => (deleteTarget = null)}
   onconfirm={() => deleteTarget && $deleteUserMut.mutate(deleteTarget.id)}
