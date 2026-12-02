@@ -29,20 +29,20 @@
     aria-label={title}
   >
     <div
-      class="w-full {maxWidth} rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-xl"
+      class="w-full {maxWidth} max-h-[90dvh] overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-xl"
     >
-      <div class="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-5 sm:py-4">
         <h2 class="text-base font-medium text-[var(--text-primary)]">{title}</h2>
         <button
           type="button"
           onclick={onclose}
-          class="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+          class="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
           aria-label="Tutup"
         >
           <X size={16} strokeWidth={1.5} />
         </button>
       </div>
-      <div class="p-5">
+      <div class="p-4 sm:p-5">
         {@render children()}
       </div>
     </div>

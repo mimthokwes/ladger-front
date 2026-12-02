@@ -4,7 +4,7 @@
   import { formatCurrency, formatDate } from "$lib/utils/format";
   import LineChart from "$lib/components/LineChart.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
-  import KpiCard from "$lib/components/KpiCard.svelte";
+  import KpiGroup from "$lib/components/KpiGroup.svelte";
 
   interface WealthCategory {
     id: number;
@@ -115,36 +115,43 @@
   </div>
 
   <!-- Stat Row (4 Cross-Module KPIs matching Figma) -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <KpiCard
-      label="Total kekayaan"
-      value={$categoriesQ.isPending ? "..." : formatCurrency(totalWealth)}
-      badge="{($categoriesQ.data ?? []).length} kategori"
-      tone="gain"
-      href="/wealth"
-    />
-    <KpiCard
-      label="Snapshot tersimpan"
-      value={$snapshotsQ.isPending ? "..." : String(($snapshotsQ.data ?? []).length)}
-      badge="Bulanan"
-      tone="gain"
-      href="/wealth"
-    />
-    <KpiCard
-      label="Berat & BMI"
-      value={$healthQ.isPending ? "..." : $healthQ.data ? `${$healthQ.data.weightKg} kg` : "-"}
-      badge={$healthQ.data ? `BMI ${$healthQ.data.bmiEvaluation.bmi}` : "Belum diatur"}
-      tone="lime"
-      href="/health"
-    />
-    <KpiCard
-      label="Brankas dokumen"
-      value={$docsQ.isPending ? "..." : `${$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} files`}
-      badge="AES-256"
-      tone="gain"
-      href="/documents"
-    />
-  </div>
+  <KpiGroup
+    mobileVariant="spotlight"
+    items={[
+      {
+        label: "Total kekayaan",
+        shortLabel: "Kekayaan",
+        value: $categoriesQ.isPending ? "..." : formatCurrency(totalWealth),
+        badge: `${($categoriesQ.data ?? []).length} kategori`,
+        tone: "gain",
+        href: "/wealth",
+      },
+      {
+        label: "Snapshot tersimpan",
+        shortLabel: "Snapshot",
+        value: $snapshotsQ.isPending ? "..." : String(($snapshotsQ.data ?? []).length),
+        badge: "Bulanan",
+        tone: "gain",
+        href: "/wealth",
+      },
+      {
+        label: "Berat & BMI",
+        shortLabel: "Berat",
+        value: $healthQ.isPending ? "..." : $healthQ.data ? `${$healthQ.data.weightKg} kg` : "-",
+        badge: $healthQ.data ? `BMI ${$healthQ.data.bmiEvaluation.bmi}` : "Belum diatur",
+        tone: "lime",
+        href: "/health",
+      },
+      {
+        label: "Brankas dokumen",
+        shortLabel: "Dokumen",
+        value: $docsQ.isPending ? "..." : `${$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} files`,
+        badge: "AES-256",
+        tone: "gain",
+        href: "/documents",
+      },
+    ]}
+  />
 
   <!-- Asymmetric Main Grid: Wide Trend Chart + Narrow Recent Activity -->
   <div class="grid gap-6 lg:grid-cols-3">
@@ -158,7 +165,7 @@
       </div>
 
       {#if chartLabels.length > 0}
-        <LineChart labels={chartLabels} values={chartValues} label="Total Kekayaan" />
+        <LineChart labels={chartLabels} values={chartValues} label="Total Kekayaan" heightClass="h-52 sm:h-64" />
       {:else}
         <EmptyState
           title="Belum ada snapshot"

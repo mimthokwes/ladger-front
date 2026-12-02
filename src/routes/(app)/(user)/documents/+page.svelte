@@ -9,7 +9,7 @@
   import ConfirmDeleteModal from "$lib/components/ConfirmDeleteModal.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
   import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
-  import KpiCard from "$lib/components/KpiCard.svelte";
+  import KpiGroup from "$lib/components/KpiGroup.svelte";
   import { Upload, Download, Trash2 } from "lucide-svelte";
 
   type DocCategory = "FINANCIAL" | "PERSONAL" | "INVESTMENT" | "OTHER";
@@ -126,32 +126,39 @@
   </div>
 
   <!-- 4 KPI Cards matching Figma -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <KpiCard
-      label="Total file terenkripsi"
-      value="{$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} files"
-      badge="AES-256"
-      tone="gain"
-    />
-    <KpiCard
-      label="Kapasitas terpakai"
-      value={formatBytes(totalSizeBytes)}
-      badge="Vault"
-      tone="gain"
-    />
-    <KpiCard
-      label="Filter aktif"
-      value={selectedCategory || "Semua"}
-      badge="{categorySlices.length} kategori"
-      tone="lime"
-    />
-    <KpiCard
-      label="Status enkripsi"
-      value="GCM-256"
-      badge="Aktif"
-      tone="gain"
-    />
-  </div>
+  <KpiGroup
+    mobileVariant="switcher"
+    items={[
+      {
+        label: "Total file terenkripsi",
+        shortLabel: "Total",
+        value: `${$docsQ.data?.total ?? ($docsQ.data?.items ?? []).length} files`,
+        badge: "AES-256",
+        tone: "gain",
+      },
+      {
+        label: "Kapasitas terpakai",
+        shortLabel: "Ukuran",
+        value: formatBytes(totalSizeBytes),
+        badge: "Vault",
+        tone: "gain",
+      },
+      {
+        label: "Filter aktif",
+        shortLabel: "Filter",
+        value: selectedCategory || "Semua",
+        badge: `${categorySlices.length} kategori`,
+        tone: "lime",
+      },
+      {
+        label: "Status enkripsi",
+        shortLabel: "Enkripsi",
+        value: "GCM-256",
+        badge: "Aktif",
+        tone: "gain",
+      },
+    ]}
+  />
 
   <div class="flex flex-wrap gap-2">
     {#each [["", "Semua"], ["FINANCIAL", "Keuangan"], ["PERSONAL", "Pribadi"], ["INVESTMENT", "Investasi"], ["OTHER", "Lainnya"]] as [val, label]}

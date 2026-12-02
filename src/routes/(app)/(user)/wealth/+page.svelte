@@ -10,7 +10,7 @@
   import LineChart from "$lib/components/LineChart.svelte";
   import BarChart from "$lib/components/BarChart.svelte";
   import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
-  import KpiCard from "$lib/components/KpiCard.svelte";
+  import KpiGroup from "$lib/components/KpiGroup.svelte";
   import { Plus, Trash2, Camera } from "lucide-svelte";
 
   interface WealthCategory {
@@ -131,10 +131,170 @@
     return [...top4, { label: "Others", value: othersSum, color: "#f4f6f5" }];
   });
 
-  let salaryInput = $state<number>(15000000);
-  const splitNeeds = $derived(Math.round((Number(salaryInput) || 0) * 0.5));
-  const splitWants = $derived(Math.round((Number(salaryInput) || 0) * 0.3));
-  const splitSave = $derived(Math.round((Number(salaryInput) || 0) * 0.2));
+  interface PaydaySplitItem {
+    id: number;
+    label: string;
+    pct: number;
+  }
+
+  const PAYDAY_SALARY_KEY = "ledger_payday_salary";
+  const PAYDAY_SPLITS_KEY = "ledger_payday_splits";
+
+  const DEFAULT_SPLITS: PaydaySplitItem[] = [
+    { id: 1, label: "Needs", pct: 50 },
+    { id: 2, label: "Wants", pct: 30 },
+    { id: 3, label: "Save", pct: 20 },
+  ];
+
+  function readInitialSalary(): number {
+    if (typeof window === "undefined") return 15000000;
+    const raw = localStorage.getItem(PAYDAY_SALARY_KEY);
+    if (raw === null) return 15000000;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 15000000;
+  }
+
+  function readInitialSplits(): PaydaySplitItem[] {
+    if (typeof window === "undefined") return DEFAULT_SPLITS;
+    try {
+      const raw = localStorage.getItem(PAYDAY_SPLITS_KEY);
+      if (!raw) return DEFAULT_SPLITS;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return DEFAULT_SPLITS;
+      return parsed
+        .filter((item) => item && typeof item.label === "string" && Number.isFinite(Number(item.pct)))
+        .map((item, idx) => ({
+          id: Number(item.id) || idx + 1,
+          label: item.label,
+          pct: Math.max(0, Number(item.pct)),
+        }));
+    } catch {
+      return DEFAULT_SPLITS;
+    }
+  }
+
+  function formatDots(value: number): string {
+    return value > 0 ? new Intl.NumberFormat("id-ID").format(value) : "";
+  }
+
+  let salaryInput = $state<number>(readInitialSalary());
+  let paydaySplits = $state<PaydaySplitItem[]>(readInitialSplits());
+
+  $effect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(PAYDAY_SALARY_KEY, String(salaryInput));
+      localStorage.setItem(PAYDAY_SPLITS_KEY, JSON.stringify(paydaySplits));
+    }
+  });
+
+  const totalSplitPct = $derived(
+    paydaySplits.reduce((sum, item) => sum + (Number(item.pct) || 0), 0)
+  );
+
+  function calcSplitAmount(pct: number): number {
+    return Math.round((Number(salaryInput) || 0) * ((Number(pct) || 0) / 100));
+  }
+
+  function handleSalaryInput(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, "");
+    const parsed = digits ? Number(digits) : 0;
+    salaryInput = parsed;
+    input.value = formatDots(parsed);
+  }
+
+  function addSplitItem() {
+    const nextId = paydaySplits.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+    const remaining = Math.max(0, Math.round((100 - totalSplitPct) * 10) / 10);
+    paydaySplits = [...paydaySplits, { id: nextId, label: "Pos baru", pct: remaining }];
+  }
+
+  function removeSplitItem(id: number) {
+    paydaySplits = paydaySplits.filter((item) => item.id !== id);
+  }
+
+  const primarySplit = $derived(paydaySplits[0] ?? null);
+  const savingsSplit = $derived(
+    paydaySplits.length > 1 ? paydaySplits[paydaySplits.length - 1] : (paydaySplits[0] ?? null)
+  );
+
+  function parsePeriodParts(period: string): { year: string; monthShort: string; monthYear: string } {
+    const clean = period.slice(0, 10);
+    const [y, m] = clean.split("-");
+    const yearNum = Number(y);
+    const monthNum = Number(m);
+    if (!yearNum || !monthNum) return { year: clean, monthShort: clean, monthYear: clean };
+    const date = new Date(yearNum, monthNum - 1, 1);
+    const monthShort = new Intl.DateTimeFormat("id-ID", { month: "short" }).format(date);
+    return { year: y, monthShort, monthYear: `${monthShort} ${y}` };
+  }
+
+  const snapshotTotals = $derived(
+    sortedSnapshots.map((s) => {
+      const parts = parsePeriodParts(s.period);
+      return {
+        id: s.id,
+        period: s.period.slice(0, 10),
+        monthShort: parts.monthShort,
+        monthYear: parts.monthYear,
+        total: s.items.reduce((acc, it) => acc + parseFloat(it.amount || "0"), 0),
+      };
+    })
+  );
+
+  const snapshotStats = $derived.by(() => {
+    if (snapshotTotals.length === 0) return null;
+    const first = snapshotTotals[0];
+    const latest = snapshotTotals[snapshotTotals.length - 1];
+    const prev = snapshotTotals.length > 1 ? snapshotTotals[snapshotTotals.length - 2] : null;
+
+    const totalGrowth = latest.total - first.total;
+    const totalGrowthPct = first.total > 0 ? (totalGrowth / first.total) * 100 : 0;
+
+    const lastDelta = prev ? latest.total - prev.total : 0;
+    const lastDeltaPct = prev && prev.total > 0 ? (lastDelta / prev.total) * 100 : 0;
+
+    const peak = snapshotTotals.reduce(
+      (best, cur) => (cur.total > best.total ? cur : best),
+      snapshotTotals[0]
+    );
+
+    const recentDeltas = snapshotTotals.slice(-4).map((cur, idx, arr) => {
+      const globalIdx = snapshotTotals.length - arr.length + idx;
+      const prevItem = globalIdx > 0 ? snapshotTotals[globalIdx - 1] : null;
+      const deltaPct =
+        prevItem && prevItem.total > 0
+          ? ((cur.total - prevItem.total) / prevItem.total) * 100
+          : null;
+      return {
+        monthYear: cur.monthYear,
+        total: cur.total,
+        deltaPct,
+        prevMonth: prevItem?.monthShort ?? null,
+      };
+    });
+
+    return {
+      count: snapshotTotals.length,
+      firstMonth: first.monthShort,
+      latestMonth: latest.monthShort,
+      prevMonth: prev?.monthShort ?? null,
+      totalGrowthPct,
+      lastDeltaPct,
+      hasPrev: !!prev,
+      peak,
+      recentDeltas,
+    };
+  });
+
+  function formatSignedPct(val: number): string {
+    const sign = val > 0 ? "+" : val < 0 ? "-" : "";
+    const formatted = new Intl.NumberFormat("id-ID", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(Math.abs(val));
+    return `${sign}${formatted}%`;
+  }
 </script>
 
 <div class="space-y-6">
@@ -146,12 +306,12 @@
       </p>
     </div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
       <button
         type="button"
         onclick={() => $createSnapshotMut.mutate()}
         disabled={$createSnapshotMut.isPending || ($categoriesQ.data?.length ?? 0) === 0}
-        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
+        class="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[var(--border-strong)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
       >
         <Camera size={16} strokeWidth={1.5} />
         <span>Simpan snapshot</span>
@@ -159,7 +319,7 @@
       <button
         type="button"
         onclick={() => (showCreateModal = true)}
-        class="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
+        class="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-ink)] hover:opacity-90 transition-opacity"
       >
         <Plus size={16} strokeWidth={1.5} />
         <span>Tambah kategori</span>
@@ -168,61 +328,122 @@
   </div>
 
   <!-- Top KPI Row matching Figma -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <KpiCard
-      label="Total net worth"
-      value={$categoriesQ.isPending ? "..." : formatCurrency(totalWealth)}
-      badge="{($categoriesQ.data ?? []).length} pos"
-      tone="gain"
-    />
-    <KpiCard
-      label="Snapshot tercatat"
-      value={String(sortedSnapshots.length)}
-      badge="Bulanan"
-      tone="gain"
-    />
-    <KpiCard
-      label="Alokasi tabungan (20%)"
-      value={formatCurrency(splitSave)}
-      badge="Payday split"
-      tone="lime"
-    />
-    <KpiCard
-      label="Kebutuhan pokok (50%)"
-      value={formatCurrency(splitNeeds)}
-      badge="Estimasi"
-      tone="warn"
-    />
-  </div>
+  <KpiGroup
+    mobileVariant="switcher"
+    items={[
+      {
+        label: "Total net worth",
+        shortLabel: "Net worth",
+        value: $categoriesQ.isPending ? "..." : formatCurrency(totalWealth),
+        badge: `${($categoriesQ.data ?? []).length} pos`,
+        tone: "gain",
+      },
+      {
+        label: "Snapshot tercatat",
+        shortLabel: "Snapshot",
+        value: String(sortedSnapshots.length),
+        badge: "Bulanan",
+        tone: "gain",
+      },
+      {
+        label: savingsSplit ? `Alokasi ${savingsSplit.label} (${savingsSplit.pct}%)` : "Alokasi tabungan",
+        shortLabel: savingsSplit ? savingsSplit.label : "Tabungan",
+        value: formatCurrency(savingsSplit ? calcSplitAmount(savingsSplit.pct) : 0),
+        badge: "Payday split",
+        tone: "lime",
+      },
+      {
+        label: primarySplit ? `${primarySplit.label} (${primarySplit.pct}%)` : "Alokasi utama",
+        shortLabel: primarySplit ? primarySplit.label : "Utama",
+        value: formatCurrency(primarySplit ? calcSplitAmount(primarySplit.pct) : 0),
+        badge: "Estimasi",
+        tone: "warn",
+      },
+    ]}
+  />
 
   <!-- Visual Bento: Trend Chart + 5-Color Allocation Donut + Compact Lime Insight + Payday Split -->
   <div class="grid gap-6 lg:grid-cols-3">
-    <div class="lg:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-medium text-[var(--text-primary)]">Riwayat total kekayaan</h2>
+    <div class="lg:col-span-2 flex flex-col justify-between gap-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div>
+        <h2 class="mb-4 text-sm font-medium text-[var(--text-primary)]">Riwayat total kekayaan</h2>
         {#if sortedSnapshots.length > 0}
-          <span class="rounded-md bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-ink)]">
-            {sortedSnapshots.length} snapshot tercatat
-          </span>
+          <BarChart
+            labels={snapshotTotals.map((s) => s.monthYear)}
+            series={[
+              {
+                label: "Total Kekayaan",
+                values: snapshotTotals.map((s) => s.total),
+                color: "#9cf82e",
+              },
+            ]}
+            heightClass="h-56 sm:h-72"
+          />
+        {:else}
+          <EmptyState
+            title="Belum ada snapshot"
+            description="Klik Simpan snapshot untuk mulai melacak pertumbuhan kekayaan."
+          />
         {/if}
       </div>
-      {#if sortedSnapshots.length > 0}
-        <BarChart
-          labels={sortedSnapshots.map((s) => s.period.slice(0, 10))}
-          series={[
-            {
-              label: "Total Kekayaan",
-              values: sortedSnapshots.map((s) => s.items.reduce((acc, it) => acc + parseFloat(it.amount || "0"), 0)),
-              color: "#9cf82e",
-            },
-          ]}
-          heightClass="h-64"
-        />
-      {:else}
-        <EmptyState
-          title="Belum ada snapshot"
-          description="Klik Simpan snapshot untuk mulai melacak pertumbuhan kekayaan."
-        />
+
+      {#if snapshotStats}
+        <div class="space-y-3 border-t border-[var(--border-hairline)] pt-4">
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
+              <p class="text-[11px] text-[var(--text-muted)]">Pertumbuhan</p>
+              <p class="mt-1 font-mono text-base font-semibold tabular-nums {snapshotStats.totalGrowthPct >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                {formatSignedPct(snapshotStats.totalGrowthPct)}
+              </p>
+              <p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                dari {snapshotStats.count} bulan ({snapshotStats.firstMonth} → {snapshotStats.latestMonth})
+              </p>
+            </div>
+
+            <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
+              <p class="text-[11px] text-[var(--text-muted)]">Perubahan snapshot terakhir</p>
+              {#if snapshotStats.hasPrev}
+                <p class="mt-1 font-mono text-base font-semibold tabular-nums {snapshotStats.lastDeltaPct >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                  {formatSignedPct(snapshotStats.lastDeltaPct)}
+                </p>
+                <p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                  dari {snapshotStats.prevMonth}
+                </p>
+              {:else}
+                <p class="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">-</p>
+                <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Butuh min. 2 snapshot</p>
+              {/if}
+            </div>
+
+            <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
+              <p class="text-[11px] text-[var(--text-muted)]">Puncak tertinggi (ATH)</p>
+              <p class="mt-1 font-mono text-base font-semibold tabular-nums text-[var(--accent)]">
+                {formatCurrency(snapshotStats.peak.total)}
+              </p>
+              <p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                Periode {snapshotStats.peak.monthYear}
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {#each snapshotStats.recentDeltas as item}
+              <div class="rounded-md bg-[var(--bg-elevated)] px-2.5 py-2">
+                <p class="font-mono text-[10px] text-[var(--text-muted)]">{item.monthYear}</p>
+                <p class="mt-0.5 font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
+                  {formatCurrency(item.total)}
+                </p>
+                {#if item.deltaPct !== null}
+                  <p class="font-mono text-[10px] tabular-nums {item.deltaPct >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                    {formatSignedPct(item.deltaPct)} dari {item.prevMonth}
+                  </p>
+                {:else}
+                  <p class="font-mono text-[10px] text-[var(--text-muted)]">Baseline</p>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        </div>
       {/if}
     </div>
 
@@ -240,31 +461,83 @@
         {/if}
       </div>
 
-      <!-- Payday 50/30/20 Calculator + Compact Lime Strip -->
+      <!-- Custom Payday Split Calculator -->
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-3">
-        <div class="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-[var(--accent-ink)]">
-          Payday split 50 / 30 / 20 — hitung cepat alokasi pemasukan
+        <div class="flex items-center justify-between gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-[var(--accent-ink)]">
+          <span class="text-xs font-semibold">Payday split — atur alokasi</span>
+          <button
+            type="button"
+            onclick={addSplitItem}
+            class="inline-flex items-center gap-1 rounded-md bg-[var(--accent-ink)] px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:opacity-90 transition-opacity"
+          >
+            <Plus size={12} strokeWidth={2} />
+            <span>Tambah</span>
+          </button>
         </div>
-        <input
-          type="number"
-          bind:value={salaryInput}
-          min={0}
-          placeholder="Nominal pemasukan (Rp)"
-          class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs tabular-nums text-[var(--text-primary)]"
-        />
-        <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-          <div class="rounded-md bg-[var(--bg-elevated)] p-2">
-            <p class="text-[var(--text-muted)]">50% Needs</p>
-            <p class="mt-0.5 font-medium tabular-nums text-[var(--text-primary)]">{formatCurrency(splitNeeds)}</p>
+
+        <div class="relative">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--text-muted)]">Rp</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={formatDots(salaryInput)}
+            oninput={handleSalaryInput}
+            placeholder="Nominal pemasukan"
+            class="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] pl-9 pr-3 py-1.5 font-mono text-xs tabular-nums text-[var(--text-primary)]"
+          />
+        </div>
+
+        {#if paydaySplits.length === 0}
+          <p class="py-2 text-center text-xs text-[var(--text-muted)]">
+            Belum ada pos alokasi. Klik <span class="text-[var(--text-primary)]">Tambah</span> untuk membuat.
+          </p>
+        {:else}
+          <div class="space-y-2">
+            {#each paydaySplits as item (item.id)}
+              <div class="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-2 sm:flex-nowrap">
+                <input
+                  type="text"
+                  bind:value={item.label}
+                  placeholder="Label"
+                  aria-label="Label alokasi"
+                  class="min-w-[100px] flex-1 rounded border border-transparent bg-transparent px-1.5 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:bg-[var(--bg-canvas)] focus:outline-none"
+                />
+
+                <div class="flex items-center rounded border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-1.5 py-1">
+                  <input
+                    type="number"
+                    bind:value={item.pct}
+                    min={0}
+                    max={100}
+                    step="any"
+                    aria-label="Persentase alokasi"
+                    class="w-11 bg-transparent text-right font-mono text-xs tabular-nums text-[var(--text-primary)] focus:outline-none"
+                  />
+                  <span class="ml-0.5 font-mono text-[11px] text-[var(--text-muted)]">%</span>
+                </div>
+
+                <span class="ml-auto shrink-0 text-right font-mono text-[11px] font-medium tabular-nums text-[var(--positive)] sm:ml-0 sm:w-24">
+                  {formatCurrency(calcSplitAmount(item.pct))}
+                </span>
+
+                <button
+                  type="button"
+                  onclick={() => removeSplitItem(item.id)}
+                  aria-label="Hapus pos {item.label}"
+                  class="shrink-0 rounded p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--danger)] transition-colors"
+                >
+                  <Trash2 size={14} strokeWidth={1.5} />
+                </button>
+              </div>
+            {/each}
           </div>
-          <div class="rounded-md bg-[var(--bg-elevated)] p-2">
-            <p class="text-[var(--text-muted)]">30% Wants</p>
-            <p class="mt-0.5 font-medium tabular-nums text-[var(--text-primary)]">{formatCurrency(splitWants)}</p>
-          </div>
-          <div class="rounded-md bg-[var(--bg-elevated)] p-2">
-            <p class="text-[var(--text-muted)]">20% Save</p>
-            <p class="mt-0.5 font-medium tabular-nums text-[var(--positive)]">{formatCurrency(splitSave)}</p>
-          </div>
+        {/if}
+
+        <div class="flex items-center justify-between border-t border-[var(--border-hairline)] pt-2 text-[11px]">
+          <span class="text-[var(--text-muted)]">Total alokasi</span>
+          <span class="font-mono font-medium tabular-nums {totalSplitPct === 100 ? 'text-[var(--positive)]' : 'text-[var(--warning)]'}">
+            {totalSplitPct}%{#if totalSplitPct < 100}&nbsp;(kurang {100 - totalSplitPct}%){:else if totalSplitPct > 100}&nbsp;(lebih {totalSplitPct - 100}%){/if}
+          </span>
         </div>
       </div>
     </div>
@@ -297,13 +570,13 @@
                     e.preventDefault();
                     $updateAmountMut.mutate({ id: cat.id, amount: Number(editingAmountValue) });
                   }}
-                  class="flex items-center gap-2"
+                  class="flex w-full flex-wrap items-center gap-2 sm:w-auto"
                 >
                   <input
                     type="number"
                     step="any"
                     bind:value={editingAmountValue}
-                    class="w-36 rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1 text-right text-sm tabular-nums text-[var(--text-primary)]"
+                    class="min-w-0 flex-1 sm:w-36 sm:flex-none rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-right text-sm tabular-nums text-[var(--text-primary)]"
                   />
                   <button
                     type="submit"

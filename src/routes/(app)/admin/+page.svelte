@@ -102,20 +102,20 @@
     {:else}
       <div class="divide-y divide-[var(--border-hairline)]">
         {#each $usersQ.data ?? [] as u (u.id)}
-          <div class="flex items-center justify-between px-5 py-3.5">
-            <div>
-              <p class="text-sm font-medium text-[var(--text-primary)]">
+          <div class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-[var(--text-primary)]">
                 {u.name}
                 <span class="ml-2 rounded border border-[var(--border-hairline)] px-1.5 py-0.5 text-xs font-normal text-[var(--text-muted)]">
                   {u.role}
                 </span>
               </p>
-              <p class="text-xs text-[var(--text-muted)]">{u.email} · {formatDate(u.createdAt)}</p>
+              <p class="truncate text-xs text-[var(--text-muted)]">{u.email} · {formatDate(u.createdAt)}</p>
             </div>
             <button
               type="button"
               onclick={() => (deleteTarget = u)}
-              class="rounded p-1.5 text-[var(--text-muted)] hover:text-[var(--danger)]"
+              class="shrink-0 rounded p-2 text-[var(--text-muted)] hover:text-[var(--danger)]"
               aria-label="Hapus pengguna"
             >
               <Trash2 size={15} strokeWidth={1.5} />

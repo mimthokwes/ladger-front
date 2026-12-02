@@ -15,7 +15,7 @@
   import EmptyState from "$lib/components/EmptyState.svelte";
   import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
   import BarChart from "$lib/components/BarChart.svelte";
-  import KpiCard from "$lib/components/KpiCard.svelte";
+  import KpiGroup from "$lib/components/KpiGroup.svelte";
   import { Plus, Trash2, RefreshCw, MoreVertical, Hand, GripVertical, Pencil } from "lucide-svelte";
 
   interface Instrument {
@@ -426,6 +426,11 @@
     }
   });
 
+  function invalidatePortfolioSummary() {
+    queryClient.invalidateQueries({ queryKey: ["investment", "summary"] });
+    queryClient.invalidateQueries({ queryKey: ["investment", "recent"] });
+  }
+
   const createInstMut = createMutation({
     mutationFn: async () =>
       api.post("/investment/instruments", {
@@ -435,6 +440,7 @@
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["investment", "instruments"] });
+      invalidatePortfolioSummary();
       toast.success("Instrumen ditambahkan");
       showInstModal = false;
       instSymbol = "";
@@ -464,6 +470,7 @@
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["investment", "txs", selectedInst?.id] });
+      invalidatePortfolioSummary();
       toast.success(editingTxId !== null ? "Transaksi diperbarui" : "Transaksi dicatat");
       showTxModal = false;
       editingTxId = null;
@@ -491,6 +498,7 @@
       } else {
         queryClient.invalidateQueries({ queryKey: ["investment", "txs", selectedInst?.id] });
       }
+      invalidatePortfolioSummary();
       toast.success("Berhasil dihapus");
       deleteTarget = null;
     },
@@ -622,77 +630,84 @@
   </div>
 
   <!-- Top KPI Row matching 2. Investment Portfolio & Ledger -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <KpiCard
-      label="Portfolio value"
-      value={$summaryQ.isPending ? "..." : formatCurrency(summary?.portfolioValue ?? 0)}
-      badge={summary ? formatSignedPct(summary.unrealizedPnlPct) : "0.0%"}
-      tone={(summary?.unrealizedPnl ?? 0) >= 0 ? "gain" : "loss"}
-    />
-    <KpiCard
-      label="Unrealized PnL"
-      value={$summaryQ.isPending ? "..." : formatSignedCurrency(summary?.unrealizedPnl ?? 0)}
-      badge={summary ? formatSignedPct(summary.unrealizedPnlPct) : "0.0%"}
-      tone={(summary?.unrealizedPnl ?? 0) >= 0 ? "gain" : "loss"}
-    />
-    <KpiCard
-      label="Realized & dividend"
-      value={$summaryQ.isPending ? "..." : formatSignedCurrency(summary?.realizedPnl ?? 0)}
-      badge="Fee: {formatCurrency(summary?.totalFees ?? 0)}"
-      tone={(summary?.realizedPnl ?? 0) >= 0 ? "gain" : "loss"}
-    />
-    <KpiCard
-      label="Allocation health"
-      value={$summaryQ.isPending ? "..." : `${summary?.alertsCount ?? 0} alerts`}
-      badge={summary?.topAlertLabel ?? "Balanced"}
-      tone={(summary?.alertsCount ?? 0) > 0 ? "warn" : "gain"}
-    />
-  </div>
+  <KpiGroup
+    mobileVariant="spotlight"
+    items={[
+      {
+        label: "Portfolio value",
+        shortLabel: "Value",
+        value: $summaryQ.isPending ? "..." : formatCurrency(summary?.portfolioValue ?? 0),
+        badge: summary ? formatSignedPct(summary.unrealizedPnlPct) : "0.0%",
+        tone: (summary?.unrealizedPnl ?? 0) >= 0 ? "gain" : "loss",
+      },
+      {
+        label: "Unrealized PnL",
+        shortLabel: "Unrealized",
+        value: $summaryQ.isPending ? "..." : formatSignedCurrency(summary?.unrealizedPnl ?? 0),
+        badge: summary ? formatSignedPct(summary.unrealizedPnlPct) : "0.0%",
+        tone: (summary?.unrealizedPnl ?? 0) >= 0 ? "gain" : "loss",
+      },
+      {
+        label: "Realized & dividend",
+        shortLabel: "Realized",
+        value: $summaryQ.isPending ? "..." : formatSignedCurrency(summary?.realizedPnl ?? 0),
+        badge: `Fee: ${formatCurrency(summary?.totalFees ?? 0)}`,
+        tone: (summary?.realizedPnl ?? 0) >= 0 ? "gain" : "loss",
+      },
+      {
+        label: "Allocation health",
+        shortLabel: "Alerts",
+        value: $summaryQ.isPending ? "..." : `${summary?.alertsCount ?? 0} alerts`,
+        badge: summary?.topAlertLabel ?? "Balanced",
+        tone: (summary?.alertsCount ?? 0) > 0 ? "warn" : "gain",
+      },
+    ]}
+  />
 
   <!-- Row 2: Portfolio Treemap (Left) + Market Value vs Cost Basis BarChart (Right) -->
   <div class="grid gap-6 lg:grid-cols-12">
-    <div class="lg:col-span-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 flex flex-col">
-      <div class="mb-3 flex items-center justify-between">
+    <div class="lg:col-span-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 flex flex-col">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-1.5">
         <h2 class="text-sm font-medium text-[var(--text-primary)]">Portfolio treemap</h2>
-        <span class="text-[11px] text-[var(--text-muted)]">Size = Market Value • Color = PnL</span>
+        <span class="text-[10px] sm:text-[11px] text-[var(--text-muted)]">Size = Market Value • Color = PnL</span>
       </div>
 
       {#if treemapItems.length === 0}
         <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen & transaksi untuk melihat treemap.</p>
       {:else}
-        <div class="grid flex-1 grid-cols-2 gap-2 min-h-[210px]">
+        <div class="grid flex-1 grid-cols-2 gap-2 min-h-[200px] sm:min-h-[210px]">
           {#if treemapItems[0]}
             {@const item = treemapItems[0]}
             {@const pos = item.holding.unrealizedPnl >= 0}
             <button
               type="button"
               onclick={() => selectInstrument(item.inst)}
-              class="flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] p-3.5 text-left transition {pos ? 'bg-[var(--positive-subtle)] hover:border-[var(--positive)]' : 'bg-[var(--danger-subtle)] hover:border-[var(--danger)]'}"
+              class="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] p-2.5 sm:p-3.5 text-left transition {pos ? 'bg-[var(--positive-subtle)] hover:border-[var(--positive)]' : 'bg-[var(--danger-subtle)] hover:border-[var(--danger)]'}"
             >
-              <div>
-                <p class="font-mono text-sm font-semibold text-[var(--text-primary)]">{item.holding.symbol}</p>
-                <p class="font-mono text-xs font-medium {pos ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+              <div class="min-w-0">
+                <p class="truncate font-mono text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{item.holding.symbol}</p>
+                <p class="font-mono text-[11px] sm:text-xs font-medium {pos ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
                   {formatSignedPct(item.holding.unrealizedPnlPct)}
                 </p>
               </div>
-              <p class="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+              <p class="truncate font-mono text-[10px] sm:text-xs tabular-nums text-[var(--text-secondary)]">
                 {formatCurrency(item.holding.marketValue)} ({item.holding.allocationPct.toFixed(0)}%)
               </p>
             </button>
           {/if}
 
-          <div class="flex flex-col gap-2">
+          <div class="flex min-w-0 flex-col gap-2">
             {#if treemapItems[1]}
               {@const item = treemapItems[1]}
               <button
                 type="button"
                 onclick={() => selectInstrument(item.inst)}
-                class="flex flex-1 flex-col justify-between rounded-lg bg-[var(--accent)] p-3 text-left text-[var(--accent-ink)] transition hover:opacity-90"
+                class="flex min-w-0 flex-1 flex-col justify-between rounded-lg bg-[var(--accent)] p-2.5 sm:p-3 text-left text-[var(--accent-ink)] transition hover:opacity-90"
               >
-                <p class="font-mono text-xs font-semibold">
+                <p class="truncate font-mono text-[11px] sm:text-xs font-semibold">
                   {item.holding.symbol} • {formatSignedPct(item.holding.unrealizedPnlPct)}
                 </p>
-                <p class="font-mono text-[11px] font-medium tabular-nums">
+                <p class="truncate font-mono text-[10px] sm:text-[11px] font-medium tabular-nums">
                   {formatCurrency(item.holding.marketValue)} ({item.holding.allocationPct.toFixed(0)}%)
                 </p>
               </button>
@@ -705,10 +720,10 @@
                   <button
                     type="button"
                     onclick={() => selectInstrument(item.inst)}
-                    class="flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] p-2.5 text-left transition hover:border-[var(--border-strong)] {pos ? 'bg-[var(--bg-elevated)]' : 'bg-[var(--danger-subtle)]'}"
+                    class="flex min-w-0 flex-col justify-between rounded-lg border border-[var(--border-hairline)] p-2 sm:p-2.5 text-left transition hover:border-[var(--border-strong)] {pos ? 'bg-[var(--bg-elevated)]' : 'bg-[var(--danger-subtle)]'}"
                   >
-                    <p class="font-mono text-xs font-semibold text-[var(--text-primary)]">{item.holding.symbol}</p>
-                    <p class="font-mono text-[11px] {pos ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
+                    <p class="truncate font-mono text-[11px] sm:text-xs font-semibold text-[var(--text-primary)]">{item.holding.symbol}</p>
+                    <p class="font-mono text-[10px] sm:text-[11px] {pos ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
                       {formatSignedPct(item.holding.unrealizedPnlPct)}
                     </p>
                   </button>
@@ -736,56 +751,11 @@
             { label: "Cost Basis", values: monthlyValueCost.cost, color: "#24292b" },
             { label: "Est. Value", values: monthlyValueCost.value, color: "#9cf82e" },
           ]}
-          heightClass="h-52"
+          heightClass="h-48 sm:h-52"
         />
       {:else}
         <p class="text-xs text-[var(--text-muted)]">Belum ada riwayat transaksi untuk menampilkan grafik.</p>
       {/if}
-    </div>
-  </div>
-
-  <!-- Row 3: Komposisi 5-Color Donut + DCA What-If Simulator -->
-  <div class="grid gap-6 lg:grid-cols-2">
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-sm font-medium text-[var(--text-primary)]">Komposisi tipe instrumen</h2>
-        <span class="text-xs text-[var(--text-muted)]">{($instrumentsQ.data ?? []).length} aset terdaftar</span>
-      </div>
-      {#if typeSlices.length > 0}
-        <DonutChart
-          slices={typeSlices}
-          centerLabel="Instrumen"
-          centerValue={String(($instrumentsQ.data ?? []).length)}
-        />
-      {:else}
-        <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen untuk melihat grafik komposisi.</p>
-      {/if}
-    </div>
-
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-[var(--accent-ink)]">
-        <span class="text-xs font-semibold">DCA What-If Simulator</span>
-        <span class="text-sm font-semibold tabular-nums">Est: {formatCurrency(dcaFutureValue)}</span>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2.5">
-        <div>
-          <label for="dca-m" class="block text-[11px] text-[var(--text-muted)]">Nabung / bln (Rp)</label>
-          <input id="dca-m" type="number" bind:value={dcaMonthly} min={0} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
-        </div>
-        <div>
-          <label for="dca-y" class="block text-[11px] text-[var(--text-muted)]">Durasi (tahun)</label>
-          <input id="dca-y" type="number" bind:value={dcaYears} min={1} max={40} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
-        </div>
-        <div>
-          <label for="dca-r" class="block text-[11px] text-[var(--text-muted)]">Return / thn (%)</label>
-          <input id="dca-r" type="number" bind:value={dcaReturnPct} min={0} max={100} step={0.5} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
-        </div>
-      </div>
-
-      <p class="text-xs text-[var(--text-secondary)] tabular-nums">
-        Total modal: <span class="text-[var(--text-primary)] font-medium">{formatCurrency(dcaPrincipal)}</span> • Potensi compounding: <span class="text-[var(--positive)] font-medium">+{formatCurrency(Math.max(0, dcaFutureValue - dcaPrincipal))}</span>
-      </p>
     </div>
   </div>
 
@@ -1044,6 +1014,51 @@
       {/if}
     </div>
   </div>
+
+  <!-- Bottom Row: Komposisi 5-Color Donut + DCA What-If Simulator -->
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-medium text-[var(--text-primary)]">Komposisi tipe instrumen</h2>
+        <span class="text-xs text-[var(--text-muted)]">{($instrumentsQ.data ?? []).length} aset terdaftar</span>
+      </div>
+      {#if typeSlices.length > 0}
+        <DonutChart
+          slices={typeSlices}
+          centerLabel="Instrumen"
+          centerValue={String(($instrumentsQ.data ?? []).length)}
+        />
+      {:else}
+        <p class="text-xs text-[var(--text-muted)]">Tambahkan instrumen untuk melihat grafik komposisi.</p>
+      {/if}
+    </div>
+
+    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-[var(--accent-ink)]">
+        <span class="text-xs font-semibold">DCA What-If Simulator</span>
+        <span class="text-sm font-semibold tabular-nums">Est: {formatCurrency(dcaFutureValue)}</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div>
+          <label for="dca-m" class="block text-[11px] text-[var(--text-muted)]">Nabung / bln (Rp)</label>
+          <input id="dca-m" type="number" bind:value={dcaMonthly} min={0} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+        </div>
+        <div>
+          <label for="dca-y" class="block text-[11px] text-[var(--text-muted)]">Durasi (tahun)</label>
+          <input id="dca-y" type="number" bind:value={dcaYears} min={1} max={40} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+        </div>
+        <div>
+          <label for="dca-r" class="block text-[11px] text-[var(--text-muted)]">Return / thn (%)</label>
+          <input id="dca-r" type="number" bind:value={dcaReturnPct} min={0} max={100} step={0.5} class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs tabular-nums text-[var(--text-primary)]" />
+        </div>
+      </div>
+
+      <p class="text-xs text-[var(--text-secondary)] tabular-nums">
+        Total modal: <span class="text-[var(--text-primary)] font-medium">{formatCurrency(dcaPrincipal)}</span> • Potensi compounding: <span class="text-[var(--positive)] font-medium">+{formatCurrency(Math.max(0, dcaFutureValue - dcaPrincipal))}</span>
+      </p>
+    </div>
+  </div>
 </div>
 
 <Modal open={showInstModal} title="Tambah instrumen" onclose={() => (showInstModal = false)}>
@@ -1139,7 +1154,7 @@
     }}
     class="space-y-4"
   >
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div>
         <label for="tx-type" class="block text-sm text-[var(--text-secondary)]">Aksi</label>
         <select id="tx-type" bind:value={txType} class="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]">

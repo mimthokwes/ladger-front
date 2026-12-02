@@ -6,7 +6,7 @@
   import { toast } from "$lib/stores/toast.svelte";
   import LineChart from "$lib/components/LineChart.svelte";
   import EmptyState from "$lib/components/EmptyState.svelte";
-  import KpiCard from "$lib/components/KpiCard.svelte";
+  import KpiGroup from "$lib/components/KpiGroup.svelte";
   import { Plus, Trash2, CheckCircle2, Circle } from "lucide-svelte";
 
   interface HealthProfile {
@@ -123,32 +123,39 @@
   </div>
 
   <!-- 4 KPI Cards matching Figma -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <KpiCard
-      label="Berat saat ini"
-      value={$profileQ.data ? `${$profileQ.data.weightKg} kg` : "-"}
-      badge={$profileQ.data ? `${$profileQ.data.heightCm} cm` : "Belum diatur"}
-      tone="gain"
-    />
-    <KpiCard
-      label="Skor BMI"
-      value={$profileQ.data ? String($profileQ.data.bmiEvaluation.bmi) : "-"}
-      badge={$profileQ.data ? $profileQ.data.bmiEvaluation.label : "-"}
-      tone={$profileQ.data?.bmiEvaluation.isWarning ? "warn" : "gain"}
-    />
-    <KpiCard
-      label="Target berat"
-      value={$profileQ.data?.targetWeightKg ? `${$profileQ.data.targetWeightKg} kg` : "Belum diatur"}
-      badge="Target"
-      tone="gain"
-    />
-    <KpiCard
-      label="Kebiasaan rutin"
-      value="{doneHabits}/{totalHabits}"
-      badge={totalHabits > 0 ? `${Math.round((doneHabits / totalHabits) * 100)}%` : "0%"}
-      tone="lime"
-    />
-  </div>
+  <KpiGroup
+    mobileVariant="switcher"
+    items={[
+      {
+        label: "Berat saat ini",
+        shortLabel: "Berat",
+        value: $profileQ.data ? `${$profileQ.data.weightKg} kg` : "-",
+        badge: $profileQ.data ? `${$profileQ.data.heightCm} cm` : "Belum diatur",
+        tone: "gain",
+      },
+      {
+        label: "Skor BMI",
+        shortLabel: "BMI",
+        value: $profileQ.data ? String($profileQ.data.bmiEvaluation.bmi) : "-",
+        badge: $profileQ.data ? $profileQ.data.bmiEvaluation.label : "-",
+        tone: $profileQ.data?.bmiEvaluation.isWarning ? "warn" : "gain",
+      },
+      {
+        label: "Target berat",
+        shortLabel: "Target",
+        value: $profileQ.data?.targetWeightKg ? `${$profileQ.data.targetWeightKg} kg` : "Belum diatur",
+        badge: "Target",
+        tone: "gain",
+      },
+      {
+        label: "Kebiasaan rutin",
+        shortLabel: "Habit",
+        value: `${doneHabits}/${totalHabits}`,
+        badge: totalHabits > 0 ? `${Math.round((doneHabits / totalHabits) * 100)}%` : "0%",
+        tone: "lime",
+      },
+    ]}
+  />
 
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="lg:col-span-2 space-y-6">
@@ -160,6 +167,7 @@
             values={($logsQ.data ?? []).map((l) => l.weightKg)}
             label="Berat (kg)"
             accentColor="#34d399"
+            heightClass="h-52 sm:h-64"
           />
         {:else}
           <EmptyState title="Belum ada riwayat timbangan" description="Catat berat badan pertamamu di bawah." />
@@ -173,17 +181,17 @@
             e.preventDefault();
             $createLogMut.mutate();
           }}
-          class="flex flex-wrap items-end gap-3"
+          class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
         >
-          <div>
+          <div class="w-full sm:w-28">
             <label for="w-kg" class="block text-xs text-[var(--text-secondary)]">Berat (kg)</label>
-            <input id="w-kg" type="number" step="0.1" bind:value={logWeight} required class="mt-1 w-28 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm tabular-nums text-[var(--text-primary)]" />
+            <input id="w-kg" type="number" step="0.1" bind:value={logWeight} required class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm tabular-nums text-[var(--text-primary)]" />
           </div>
-          <div class="flex-1 min-w-[180px]">
+          <div class="min-w-0 flex-1">
             <label for="w-note" class="block text-xs text-[var(--text-secondary)]">Catatan</label>
             <input id="w-note" type="text" bind:value={logNotes} placeholder="Opsional" class="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]" />
           </div>
-          <button type="submit" disabled={$createLogMut.isPending} class="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[#0d0e11]">
+          <button type="submit" disabled={$createLogMut.isPending} class="min-h-[40px] w-full sm:w-auto rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[#0d0e11]">
             Simpan
           </button>
         </form>
