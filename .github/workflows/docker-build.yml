@@ -3,6 +3,7 @@ name: Build & Push Docker Image (Svelte)
 on:
   push:
     branches:
+      - "main"
       - "svelte/v1"
   workflow_dispatch:
 
