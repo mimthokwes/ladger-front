@@ -40,6 +40,7 @@
 
   let deleteTarget = $state<DocItem | null>(null);
   let deletePassword = $state("");
+  let sharingDocId = $state<number | null>(null);
 
   const docsQ = createQuery(
     derivedStore(categoryFilter, ($cat) => ({
@@ -132,18 +133,46 @@
     return "Other";
   }
 
+  function triggerBlobDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   async function handleShare(doc: DocItem) {
+    if (sharingDocId === doc.id) return;
     openMenuId = null;
-    const downloadUrl = `${baseUrl}/documents/${doc.id}/download`;
+    sharingDocId = doc.id;
+
     try {
-      if (navigator.share) {
-        await navigator.share({ title: doc.title, url: downloadUrl });
+      const res = await api.get<Blob>(`/documents/${doc.id}/download`, {
+        responseType: "blob",
+      });
+      const mimeType = doc.mimeType || res.data.type || "application/octet-stream";
+      const filename = doc.originalFilename || doc.title;
+      const file = new File([res.data], filename, { type: mimeType });
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: doc.title,
+          files: [file],
+        });
       } else {
-        await navigator.clipboard.writeText(downloadUrl);
-        toast.success("Secure download link copied to clipboard");
+        triggerBlobDownload(res.data, filename);
+        toast.success("Direct file share is unavailable on this browser; file downloaded instead");
       }
-    } catch {
-      toast.error("Share cancelled or clipboard unavailable");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+      toast.error(extractErrorMessage(err));
+    } finally {
+      sharingDocId = null;
     }
   }
 
@@ -313,11 +342,12 @@
                     </a>
                     <button
                       type="button"
+                      disabled={sharingDocId === doc.id}
                       onclick={() => handleShare(doc)}
-                      class="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                      class="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
                     >
                       <Share2 size={13} />
-                      Share
+                      {sharingDocId === doc.id ? "Preparing..." : "Share"}
                     </button>
                     <div class="my-1 h-px bg-[var(--border-hairline)]"></div>
                     <button
