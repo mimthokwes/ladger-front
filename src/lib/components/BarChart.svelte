@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import { settingsStore } from "$lib/stores/settings.svelte";
   import {
     Chart,
     BarController,
@@ -25,12 +26,16 @@
 
   let { labels, series, heightClass = "h-56" }: Props = $props();
 
+  const chartTheme = $derived(settingsStore.activeTheme.chart);
+
   let canvas: HTMLCanvasElement;
   let chart: Chart | null = null;
 
   function renderChart() {
     if (!canvas) return;
     if (chart) chart.destroy();
+
+    const theme = chartTheme;
 
     chart = new Chart(canvas, {
       type: "bar",
@@ -39,7 +44,7 @@
         datasets: series.map((s, idx) => ({
           label: s.label,
           data: s.values,
-          backgroundColor: s.color ?? (idx === 0 ? "#9cf82e" : "#24292b"),
+          backgroundColor: s.color ?? (idx === 0 ? theme.barPrimary : theme.barMuted),
           borderRadius: 6,
           barPercentage: 0.7,
           categoryPercentage: 0.72,
@@ -51,23 +56,23 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "#1a1e20",
-            borderColor: "#24292b",
+            backgroundColor: theme.tooltipBg,
+            borderColor: theme.tooltipBorder,
             borderWidth: 1,
-            titleColor: "#f4f6f5",
-            bodyColor: "#949c9e",
+            titleColor: theme.tooltipTitle,
+            bodyColor: theme.tooltipBody,
             padding: 10,
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: "#5e6668", font: { size: 11 } },
-            border: { color: "#24292b" },
+            ticks: { color: theme.tickColor, font: { size: 11 } },
+            border: { color: theme.axisBorder },
           },
           y: {
-            grid: { color: "rgba(244, 246, 245, 0.06)" },
-            ticks: { color: "#5e6668", font: { size: 11 } },
+            grid: { color: theme.gridColor },
+            ticks: { color: theme.tickColor, font: { size: 11 } },
             border: { display: false },
           },
         },
@@ -80,6 +85,7 @@
   $effect(() => {
     labels;
     series;
+    chartTheme;
     renderChart();
   });
 

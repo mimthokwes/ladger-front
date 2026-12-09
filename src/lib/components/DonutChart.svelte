@@ -18,12 +18,12 @@
   let hoveredIdx = $state<number | null>(null);
 
   const palette = $derived([
-    settingsStore.accentHex,
-    "#38bdf8",
-    "#a78bfa",
-    "#34d399",
-    "#f59e0b",
-    "#f87171",
+    settingsStore.activeTheme.chart.donutPrimary,
+    settingsStore.activeTheme.vars["--chart-blue"],
+    settingsStore.activeTheme.vars["--chart-purple"],
+    settingsStore.activeTheme.vars["--positive"],
+    settingsStore.activeTheme.vars["--warning"],
+    settingsStore.activeTheme.vars["--chart-red"],
   ]);
 
   const coloredSlices = $derived.by(() =>
@@ -34,7 +34,7 @@
         color:
           s.color ??
           (s.label.toLowerCase().includes("other") || s.label.toLowerCase().includes("lain")
-            ? "#94a3b8"
+            ? settingsStore.activeTheme.chart.othersSlice
             : palette[idx % palette.length]),
       }))
   );

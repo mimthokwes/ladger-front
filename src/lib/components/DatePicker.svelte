@@ -141,7 +141,7 @@
     <ChevronDown
       size={14}
       strokeWidth={1.75}
-      class="shrink-0 text-[var(--text-muted)] transition-transform {open ? 'rotate-180 text-[var(--accent)]' : ''}"
+      class="shrink-0 text-[var(--text-muted)] transition-transform {open ? 'rotate-180 text-[var(--accent-text)]' : ''}"
     />
   </button>
 
@@ -191,7 +191,7 @@
             class="flex h-8 w-full items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors {isSelected
               ? 'bg-[var(--accent)] font-bold text-[var(--accent-ink)]'
               : isToday
-                ? 'border border-[var(--accent)]/50 bg-[var(--accent-subtle)] font-semibold text-[var(--accent)]'
+                ? 'border border-[var(--accent-text)]/50 bg-[var(--accent-subtle)] font-semibold text-[var(--accent-text)]'
                 : cell.inMonth
                   ? 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                   : 'text-[var(--text-muted)]/50 hover:bg-[var(--bg-hover)]'}"
@@ -206,7 +206,7 @@
         <button
           type="button"
           onclick={() => selectDate(todayYmd)}
-          class="rounded-md bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors"
+          class="rounded-md bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-hover)] transition-colors"
         >
           Today
         </button>

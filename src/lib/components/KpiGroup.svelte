@@ -31,7 +31,7 @@
   }
 
   function getValueToneClass(tone: KpiItem["tone"] = "gain"): string {
-    if (tone === "lime") return "text-[var(--accent)]";
+    if (tone === "lime") return "text-[var(--accent-text)]";
     if (tone === "loss") return "text-[var(--danger)]";
     if (tone === "warn") return "text-[var(--warning)]";
     return "text-[var(--text-primary)]";
@@ -57,7 +57,7 @@
     {#if mobileVariant === "spotlight" && heroItem}
       <!-- Ide A: Hero Spotlight + 3 Mini Pills -->
       <div class="space-y-2">
-        <div class="rounded-2xl border border-[var(--border-hairline)] bg-gradient-to-br from-[#161a1c] to-[#111415] p-3.5">
+        <div class="rounded-2xl border border-[var(--border-hairline)] bg-gradient-to-br from-[var(--bg-elevated)] to-[var(--bg-surface)] p-3.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-[var(--text-secondary)]">{heroItem.label}</span>
             <div class="flex items-center gap-2">
@@ -89,10 +89,10 @@
                 <a
                   href={item.href}
                   class="min-w-0 rounded-xl border px-2.5 py-2 transition-colors {item.tone === 'lime'
-                    ? 'border-[var(--accent)]/40 bg-[var(--accent)]/10'
+                    ? 'border-[var(--accent-text)]/40 bg-[var(--accent-subtle)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)]'}"
                 >
-                  <p class="truncate text-[11px] {item.tone === 'lime' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}">
+                  <p class="truncate text-[11px] {item.tone === 'lime' ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}">
                     {item.shortLabel ?? item.label}
                   </p>
                   <p class="mt-0.5 truncate font-mono text-xs font-semibold tabular-nums {getValueToneClass(item.tone)}">
@@ -102,10 +102,10 @@
               {:else}
                 <div
                   class="min-w-0 rounded-xl border px-2.5 py-2 {item.tone === 'lime'
-                    ? 'border-[var(--accent)]/40 bg-[var(--accent)]/10'
+                    ? 'border-[var(--accent-text)]/40 bg-[var(--accent-subtle)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'}"
                 >
-                  <p class="truncate text-[11px] {item.tone === 'lime' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}">
+                  <p class="truncate text-[11px] {item.tone === 'lime' ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}">
                     {item.shortLabel ?? item.label}
                   </p>
                   <p class="mt-0.5 truncate font-mono text-xs font-semibold tabular-nums {getValueToneClass(item.tone)}">

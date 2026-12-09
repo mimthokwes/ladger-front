@@ -202,7 +202,7 @@
         </div>
         <div class="mt-1.5 flex items-center justify-between text-[11px]">
           <span class="text-[var(--text-muted)]">Start: {startWeight ? `${startWeight} kg` : "-"}</span>
-          <span class="font-semibold text-[var(--accent)]">{weightProgressPct}% achieved</span>
+          <span class="font-semibold text-[var(--accent-text)]">{weightProgressPct}% achieved</span>
           <span class="text-[var(--text-muted)]">Goal: {targetWeight ? `${targetWeight} kg` : "Unset"}</span>
         </div>
       </div>
@@ -271,7 +271,7 @@
           <p class="text-xs text-[var(--text-muted)]">Historical weight progression across logged entries</p>
         </div>
         {#if targetWeight}
-          <span class="rounded px-2.5 py-1 text-xs font-semibold bg-[var(--accent-subtle)] text-[var(--accent)]">
+          <span class="rounded px-2.5 py-1 text-xs font-semibold bg-[var(--accent-subtle)] text-[var(--accent-text)]">
             Target: {targetWeight} kg
           </span>
         {/if}

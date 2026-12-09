@@ -56,7 +56,7 @@
   <aside class="hidden md:sticky md:top-0 md:flex md:h-screen md:w-16 md:shrink-0 md:flex-col md:items-center md:border-r md:border-[var(--border-hairline)] md:bg-[var(--bg-surface)]">
     <div class="group relative flex h-16 w-full items-center justify-center border-b border-[var(--border-hairline)]">
       <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
-        <ShieldCheck size={18} strokeWidth={1.75} class="text-[var(--accent)]" />
+        <ShieldCheck size={18} strokeWidth={1.75} class="text-[var(--accent-text)]" />
       </div>
       <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
         Ladger
@@ -148,7 +148,10 @@
     >
       <!-- Deep Semicircular Notch Background Layer -->
       {#if hasActiveNav}
-        <div class="pointer-events-none absolute inset-0 flex drop-shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+        <div
+          class="pointer-events-none absolute inset-0 flex"
+          style="filter: drop-shadow(var(--shadow-nav));"
+        >
           <div
             class="h-full rounded-l-2xl border-y border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-[width] duration-300 ease-out"
             style="width: max(0px, calc({((activeIndex + 0.5) / navItems.length) * 100}% - 34px));"
@@ -186,15 +189,18 @@
         {@const ActiveIcon = navItems[activeIndex]?.icon}
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute -top-[21px] z-20 flex h-11 w-11 items-center justify-center rounded-full border-[2.5px] border-[var(--accent)] bg-[var(--bg-elevated)] text-[var(--accent)] shadow-[0_8px_20px_rgba(0,0,0,0.55)] transition-[left] duration-300 ease-out"
-          style="left: calc({((activeIndex + 0.5) / navItems.length) * 100}% - 22px);"
+          class="pointer-events-none absolute -top-[21px] z-20 flex h-11 w-11 items-center justify-center rounded-full border-[2.5px] border-[var(--accent-text)] bg-[var(--bg-elevated)] text-[var(--accent-text)] transition-[left] duration-300 ease-out"
+          style="left: calc({((activeIndex + 0.5) / navItems.length) * 100}% - 22px); box-shadow: var(--shadow-floating);"
         >
           {#if ActiveIcon}
             <ActiveIcon size={20} strokeWidth={2} />
           {/if}
         </div>
       {:else}
-        <div class="pointer-events-none absolute inset-0 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] drop-shadow-[0_10px_28px_rgba(0,0,0,0.65)]"></div>
+        <div
+          class="pointer-events-none absolute inset-0 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+          style="filter: drop-shadow(var(--shadow-nav));"
+        ></div>
       {/if}
 
       <!-- Interactive Tabs -->

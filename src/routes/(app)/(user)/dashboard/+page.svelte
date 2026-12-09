@@ -282,7 +282,7 @@
               </button>
             {/each}
           </div>
-          <a href="/wealth" class="text-xs font-medium text-[var(--accent)] hover:underline">Manage →</a>
+          <a href="/wealth" class="text-xs font-medium text-[var(--accent-text)] hover:underline">Manage →</a>
         </div>
       </div>
 
@@ -299,7 +299,7 @@
     <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-sm font-medium text-[var(--text-primary)]">Recent transactions</h2>
-        <a href="/investment" class="text-xs font-medium text-[var(--accent)] hover:underline">View all →</a>
+        <a href="/investment" class="text-xs font-medium text-[var(--accent-text)] hover:underline">View all →</a>
       </div>
 
       {#if $recentTxQ.isPending}
@@ -351,7 +351,7 @@
       </div>
       <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
         <span>BRImo & SeaBank sync: Planned</span>
-        <a href="/settings" class="font-medium text-[var(--accent)] hover:underline">Configure →</a>
+        <a href="/settings" class="font-medium text-[var(--accent-text)] hover:underline">Configure →</a>
       </div>
     </div>
 
@@ -364,7 +364,7 @@
               {doneHabits}/{totalHabits} done
             </span>
           </div>
-          <a href="/health" class="text-xs font-medium text-[var(--accent)] hover:underline">View all →</a>
+          <a href="/health" class="text-xs font-medium text-[var(--accent-text)] hover:underline">View all →</a>
         </div>
 
         {#if ($obligationsQ.data ?? []).length === 0}
@@ -409,7 +409,7 @@
             AES-256-GCM
           </span>
         </div>
-        <a href="/documents" class="text-xs font-medium text-[var(--accent)] hover:underline">Vault →</a>
+        <a href="/documents" class="text-xs font-medium text-[var(--accent-text)] hover:underline">Vault →</a>
       </div>
       {#if ($docsQ.data?.items ?? []).length === 0}
         <p class="text-xs text-[var(--text-muted)]">No documents stored yet.</p>

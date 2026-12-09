@@ -21,7 +21,7 @@
         {:else if item.type === "error"}
           <AlertCircle size={15} strokeWidth={1.5} class="shrink-0 text-[var(--danger)]" />
         {:else}
-          <Info size={15} strokeWidth={1.5} class="shrink-0 text-[var(--accent)]" />
+          <Info size={15} strokeWidth={1.5} class="shrink-0 text-[var(--accent-text)]" />
         {/if}
 
         <span class="min-w-0 break-words leading-snug">{item.message}</span>

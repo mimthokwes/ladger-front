@@ -67,7 +67,7 @@
       <!-- Quiet Ledger Preview Grid -->
       <div class="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-          <Wallet size={18} strokeWidth={1.5} class="text-[var(--accent)]" />
+          <Wallet size={18} strokeWidth={1.5} class="text-[var(--accent-text)]" />
           <h2 class="mt-4 text-sm font-medium text-[var(--text-primary)]">Net Worth</h2>
           <p class="mt-1.5 text-sm text-[var(--text-muted)]">
             Flexible asset & liability categories with monthly net worth snapshots.

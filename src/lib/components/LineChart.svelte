@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
-  import { ACCENT_THEMES, settingsStore } from "$lib/stores/settings.svelte";
+  import { settingsStore } from "$lib/stores/settings.svelte";
   import {
     Chart,
     LineController,
@@ -38,10 +38,9 @@
     heightClass = "h-64",
   }: Props = $props();
 
-  const resolvedColor = $derived(accentColor ?? settingsStore.accentHex);
-  const resolvedFill = $derived(
-    accentColor ? "rgba(156, 248, 46, 0.08)" : ACCENT_THEMES[settingsStore.accentTheme].subtle
-  );
+  const chartTheme = $derived(settingsStore.activeTheme.chart);
+  const resolvedColor = $derived(accentColor ?? chartTheme.lineColor);
+  const resolvedFill = $derived(accentColor ? `${accentColor}1f` : chartTheme.lineFill);
 
   let canvas: HTMLCanvasElement;
   let chart: Chart | null = null;
@@ -51,6 +50,8 @@
     if (chart) {
       chart.destroy();
     }
+
+    const theme = chartTheme;
 
     chart = new Chart(canvas, {
       type: "line",
@@ -77,23 +78,23 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "#1b1e25",
-            borderColor: "rgba(236, 238, 242, 0.14)",
+            backgroundColor: theme.tooltipBg,
+            borderColor: theme.tooltipBorder,
             borderWidth: 1,
-            titleColor: "#eceef2",
-            bodyColor: "#9ba3b0",
+            titleColor: theme.tooltipTitle,
+            bodyColor: theme.tooltipBody,
             padding: 10,
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: "#666f7d", font: { size: 11 } },
-            border: { color: "rgba(236, 238, 242, 0.08)" },
+            ticks: { color: theme.tickColor, font: { size: 11 } },
+            border: { color: theme.axisBorder },
           },
           y: {
-            grid: { color: "rgba(236, 238, 242, 0.06)" },
-            ticks: { color: "#666f7d", font: { size: 11 } },
+            grid: { color: theme.gridColor },
+            ticks: { color: theme.tickColor, font: { size: 11 } },
             border: { display: false },
           },
         },
@@ -108,6 +109,7 @@
   $effect(() => {
     labels;
     values;
+    chartTheme;
     resolvedColor;
     resolvedFill;
     if (canvas) renderChart();

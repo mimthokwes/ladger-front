@@ -36,7 +36,7 @@
       type="button"
       onclick={onconfirm}
       disabled={isLoading}
-      class="rounded-lg bg-[var(--danger)] px-4 py-2 text-sm font-medium text-[#0d0e11] hover:opacity-90 transition-opacity disabled:opacity-50"
+      class="rounded-lg bg-[var(--danger)] px-4 py-2 text-sm font-medium text-[var(--danger-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
     >
       {isLoading ? "Deleting..." : "Delete"}
     </button>

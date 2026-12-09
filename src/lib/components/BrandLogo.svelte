@@ -14,7 +14,7 @@
       ? 'h-7 w-7'
       : 'h-8 w-8'}"
   >
-    <ShieldCheck size={size === "sm" ? 16 : 18} strokeWidth={1.75} class="text-[var(--accent)]" />
+    <ShieldCheck size={size === "sm" ? 16 : 18} strokeWidth={1.75} class="text-[var(--accent-text)]" />
   </div>
   <span class="font-semibold tracking-tight text-[var(--text-primary)] {size === 'sm' ? 'text-sm' : 'text-base'}">
     Ladger

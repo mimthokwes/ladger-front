@@ -766,8 +766,8 @@
         <BarChart
           labels={monthlyValueCost.labels}
           series={[
-            { label: "Cost Basis", values: monthlyValueCost.cost, color: "#24292b" },
-            { label: "Est. Value", values: monthlyValueCost.value, color: "#9cf82e" },
+            { label: "Cost Basis", values: monthlyValueCost.cost, color: settingsStore.activeTheme.chart.barMuted },
+            { label: "Est. Value", values: monthlyValueCost.value, color: settingsStore.activeTheme.chart.barPrimary },
           ]}
           heightClass="h-48 sm:h-52"
         />
@@ -785,7 +785,7 @@
           <button
             type="button"
             onclick={() => (reorderMode = false)}
-            class="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[#0d0e11]"
+            class="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-inverse)]"
           >
             Selesai
           </button>
@@ -943,7 +943,7 @@
             <button
               type="button"
               onclick={openTxModal}
-              class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 py-2 text-xs font-medium text-[#0d0e11]"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 py-2 text-xs font-medium text-[var(--text-inverse)]"
             >
               <Plus size={14} strokeWidth={1.5} />
               <span>Record transaction</span>
@@ -1128,7 +1128,7 @@
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p class="text-[11px] text-[var(--text-muted)]">Projected future value</p>
-            <p class="mt-0.5 font-mono text-lg font-bold tabular-nums text-[var(--accent)]">
+            <p class="mt-0.5 font-mono text-lg font-bold tabular-nums text-[var(--accent-text)]">
               {formatCurrency(dcaFutureValue)}
             </p>
           </div>

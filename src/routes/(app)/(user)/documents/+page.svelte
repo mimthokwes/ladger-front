@@ -427,7 +427,7 @@
         ? 'border-[var(--accent)] bg-[var(--accent-subtle)]'
         : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)]'}"
     >
-      <div class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)] text-[var(--accent)]">
+      <div class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-text)] text-[var(--accent-text)]">
         <Upload size={16} />
       </div>
       <p class="mt-2.5 text-xs font-semibold text-[var(--text-primary)]">
@@ -583,7 +583,7 @@
       <button
         type="submit"
         disabled={$deleteMut.isPending}
-        class="rounded-lg bg-[var(--danger)] px-4 py-2 text-xs font-semibold text-[#0B0D0E] hover:opacity-90 disabled:opacity-50"
+        class="rounded-lg bg-[var(--danger)] px-4 py-2 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90 disabled:opacity-50"
       >
         {$deleteMut.isPending ? "Deleting..." : "Delete Permanently"}
       </button>

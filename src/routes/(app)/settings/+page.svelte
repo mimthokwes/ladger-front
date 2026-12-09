@@ -4,10 +4,11 @@
   import { extractErrorMessage } from "$lib/errors";
   import { authStore } from "$lib/stores/auth.svelte";
   import {
-    ACCENT_THEMES,
+    COLOR_THEMES,
+    THEME_LIST,
     settingsStore,
-    type AccentTheme,
     type PrimaryCurrency,
+    type ThemeId,
   } from "$lib/stores/settings.svelte";
   import { toast } from "$lib/stores/toast.svelte";
   import { Check, RefreshCw } from "lucide-svelte";
@@ -16,7 +17,7 @@
   let password = $state("");
   let saving = $state(false);
 
-  const accentOptions = Object.values(ACCENT_THEMES);
+  const themeOptions = THEME_LIST;
 
   onMount(() => {
     settingsStore.fetchLiveRate(false);
@@ -46,9 +47,9 @@
     toast.success(`Primary currency changed to ${val}`);
   }
 
-  function handleAccentChange(theme: AccentTheme) {
-    settingsStore.setAccentTheme(theme);
-    toast.success(`Theme accent changed to ${ACCENT_THEMES[theme].name}`);
+  function handleThemeChange(themeId: ThemeId) {
+    settingsStore.setTheme(themeId);
+    toast.success(`Theme changed to ${COLOR_THEMES[themeId].name}`);
   }
 
   function handlePrivacyToggle() {
@@ -61,7 +62,7 @@
     <div>
       <h1 class="text-xl font-semibold text-[var(--text-primary)]">Settings</h1>
       <p class="mt-1 text-sm text-[var(--text-muted)]">
-        Account profile, display preferences, theme accent, security & bank integrations.
+        Account profile, display preferences, color theme, security & bank integrations.
       </p>
     </div>
   </div>
@@ -156,7 +157,7 @@
             type="button"
             onclick={handlePrivacyToggle}
             class="rounded-md border border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium transition {settingsStore.hideNominal
-              ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]'
+              ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)] border-[var(--accent-text)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}"
           >
             {settingsStore.hideNominal ? "Active" : "Off"}
@@ -166,38 +167,58 @@
     </div>
 
     <div class="space-y-6">
-      <!-- Theme Accent Color Picker (FigCraft 2430) -->
+      <!-- Color Theme Picker (Background + Secondary Pair) -->
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
-        <div>
-          <h2 class="text-sm font-medium text-[var(--text-primary)]">Theme accent color</h2>
-          <p class="mt-0.5 text-xs text-[var(--text-muted)]">Choose the primary highlight color</p>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-medium text-[var(--text-primary)]">Color theme</h2>
+            <p class="mt-0.5 text-xs text-[var(--text-muted)]">
+              Paired background & accent palette saved locally in your browser
+            </p>
+          </div>
+          <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+            {settingsStore.activeTheme.mode}
+          </span>
         </div>
 
-        <div class="space-y-2 pt-1">
-          {#each accentOptions as option}
-            {@const isActive = settingsStore.accentTheme === option.id}
+        <div class="grid gap-2.5 pt-1 sm:grid-cols-2">
+          {#each themeOptions as option}
+            {@const isActive = settingsStore.themeId === option.id}
             <button
               type="button"
-              onclick={() => handleAccentChange(option.id)}
-              class="flex w-full items-center justify-between rounded-lg border px-3.5 py-2.5 text-left transition {isActive
-                ? 'bg-[var(--bg-elevated)] border-[var(--accent)]'
-                : 'bg-[var(--bg-canvas)] border-[var(--border-hairline)] hover:bg-[var(--bg-hover)]'}"
+              onclick={() => handleThemeChange(option.id)}
+              aria-pressed={isActive}
+              class="flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 text-left transition {isActive
+                ? 'bg-[var(--bg-elevated)] border-[var(--accent-text)]'
+                : 'bg-[var(--bg-canvas)] border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]'}"
             >
-              <div class="flex items-center gap-3">
+              <div class="flex min-w-0 items-center gap-2.5">
                 <span
-                  class="h-4 w-4 rounded-full shrink-0"
-                  style="background-color: {option.hex}"
-                ></span>
-                <div>
-                  <p class="text-xs font-semibold text-[var(--text-primary)]">{option.name}</p>
-                  <p class="text-[11px] font-mono text-[var(--text-muted)]">{option.hex}</p>
+                  class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-black/20 shadow-xs"
+                  style="background-color: {option.background}"
+                  aria-hidden="true"
+                >
+                  <span
+                    class="absolute inset-y-0 right-0 w-1/2"
+                    style="background-color: {option.secondary}"
+                  ></span>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="truncate text-xs font-semibold text-[var(--text-primary)]">{option.name}</p>
+                    <span class="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[9px] font-medium uppercase text-[var(--text-muted)]">
+                      {option.mode}
+                    </span>
+                  </div>
+                  <p class="mt-0.5 truncate font-mono text-[10px] text-[var(--text-muted)]">
+                    {option.background} · {option.secondary}
+                  </p>
                 </div>
               </div>
 
               {#if isActive}
-                <span class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold bg-[var(--accent-subtle)] text-[var(--accent)]">
-                  <Check size={12} strokeWidth={2.2} />
-                  Active
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+                  <Check size={12} strokeWidth={2.5} />
                 </span>
               {/if}
             </button>
@@ -229,7 +250,7 @@
             <h2 class="text-sm font-medium text-[var(--text-primary)]">Cashless Integration (BRImo & SeaBank)</h2>
             <p class="mt-0.5 text-xs text-[var(--text-muted)]">Planned automatic sync via incoming transaction email notifications</p>
           </div>
-          <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--accent-subtle)] text-[var(--accent)]">
+          <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--accent-subtle)] text-[var(--accent-text)]">
             Planned
           </span>
         </div>

@@ -128,7 +128,7 @@
     if (positives.length <= 5) return positives;
     const top4 = positives.slice(0, 4);
     const othersSum = positives.slice(4).reduce((s, x) => s + x.value, 0);
-    return [...top4, { label: "Others", value: othersSum, color: "#f4f6f5" }];
+    return [...top4, { label: "Others", value: othersSum }];
   });
 
   interface PaydaySplitItem {
@@ -502,7 +502,6 @@
               {
                 label: "Total Net Worth",
                 values: snapshotTotals.map((s) => s.total),
-                color: "#9cf82e",
               },
             ]}
             heightClass="h-56 sm:h-72"
@@ -545,7 +544,7 @@
 
             <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-3">
               <p class="text-[11px] text-[var(--text-muted)]">Puncak tertinggi (ATH)</p>
-              <p class="mt-1 font-mono text-base font-semibold tabular-nums text-[var(--accent)]">
+              <p class="mt-1 font-mono text-base font-semibold tabular-nums text-[var(--accent-text)]">
                 {formatCurrency(snapshotStats.peak.total)}
               </p>
               <p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">
@@ -577,7 +576,7 @@
 
             <div class="rounded-md bg-[var(--bg-elevated)] px-3 py-2.5">
               <p class="font-mono text-[10px] text-[var(--text-muted)]">Posisi vs ATH</p>
-              <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums {snapshotStats.drawdownPct === 0 ? 'text-[var(--accent)]' : 'text-[var(--warning)]'}">
+              <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums {snapshotStats.drawdownPct === 0 ? 'text-[var(--accent-text)]' : 'text-[var(--warning)]'}">
                 {snapshotStats.drawdownPct === 0 ? "Di puncak" : formatSignedPct(snapshotStats.drawdownPct)}
               </p>
               <p class="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
@@ -590,7 +589,7 @@
               <p class="mt-0.5 truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
                 {snapshotStats.topCatName}
               </p>
-              <p class="mt-0.5 font-mono text-[10px] text-[var(--accent)]">
+              <p class="mt-0.5 font-mono text-[10px] text-[var(--accent-text)]">
                 {snapshotStats.topCatShare.toFixed(1)}% dari total
               </p>
             </div>
@@ -759,7 +758,7 @@
               <button
                 type="button"
                 onclick={() => (monthlyExpense = calcSplitAmount(primarySplit.pct))}
-                class="text-[10px] font-medium text-[var(--accent)] hover:underline"
+                class="text-[10px] font-medium text-[var(--accent-text)] hover:underline"
               >
                 Pakai {primarySplit.label}
               </button>
@@ -902,7 +901,7 @@
                   />
                   <button
                     type="submit"
-                    class="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[#0d0e11]"
+                    class="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-inverse)]"
                   >
                     Save
                   </button>
@@ -921,7 +920,7 @@
                     editingAmountId = cat.id;
                     editingAmountValue = parseFloat(cat.currentAmount || "0");
                   }}
-                  class="text-sm font-medium tabular-nums text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                  class="text-sm font-medium tabular-nums text-[var(--text-primary)] hover:text-[var(--accent-text)] transition-colors"
                 >
                   {formatCurrency(cat.currentAmount)}
                 </button>
