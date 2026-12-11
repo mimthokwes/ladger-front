@@ -25,4 +25,14 @@
   <AppShell>
     {@render children()}
   </AppShell>
+{:else}
+  <div class="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] px-4 text-center">
+    <p class="text-sm text-[var(--text-muted)]">Redirecting to sign in...</p>
+    <a
+      href="/auth/login"
+      class="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+    >
+      Open Sign In
+    </a>
+  </div>
 {/if}

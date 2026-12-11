@@ -18,4 +18,8 @@
 
 {#if !authStore.isAdmin}
   {@render children()}
+{:else}
+  <div class="flex min-h-[50vh] items-center justify-center text-sm text-[var(--text-muted)]">
+    Redirecting to admin portal...
+  </div>
 {/if}

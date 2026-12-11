@@ -54,5 +54,55 @@
   </head>
   <body data-sveltekit-preload-data="hover" class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased">
     <div style="display: contents">%sveltekit.body%</div>
+    <script>
+      (() => {
+        window.addEventListener("vite:preloadError", () => {
+          try {
+            const key = "ladger_preload_reload";
+            if (!sessionStorage.getItem(key)) {
+              sessionStorage.setItem(key, "1");
+              window.location.reload();
+            }
+          } catch {
+            window.location.reload();
+          }
+        });
+
+        setTimeout(() => {
+          if (window.__LADGER_MOUNTED__) return;
+          if (document.getElementById("ladger-boot-recovery")) return;
+          const box = document.createElement("div");
+          box.id = "ladger-boot-recovery";
+          box.style.cssText =
+            "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:#0A0A0A;color:#F5F6F5;font-family:system-ui,-apple-system,sans-serif;";
+          box.innerHTML =
+            '<div style="width:100%;max-width:340px;border:1px solid #222;background:#121212;border-radius:14px;padding:24px;text-align:center;">' +
+            '<p style="margin:0 0 8px;font-size:15px;font-weight:600;">Ladger gagal dimuat</p>' +
+            '<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#9A9F9E;">Cache browser lama atau koneksi terputus. Tekan tombol di bawah untuk memuat ulang.</p>' +
+            '<button id="ladger-boot-reload" type="button" style="width:100%;min-height:44px;border:0;border-radius:10px;background:#89E900;color:#0A0A0A;font-size:13px;font-weight:600;cursor:pointer;">Muat Ulang</button>' +
+            "</div>";
+          document.body.appendChild(box);
+          const btn = document.getElementById("ladger-boot-reload");
+          if (btn) {
+            btn.addEventListener("click", async () => {
+              btn.textContent = "Memuat ulang...";
+              try {
+                if ("caches" in window) {
+                  const keys = await caches.keys();
+                  await Promise.all(keys.map((k) => caches.delete(k)));
+                }
+                if ("serviceWorker" in navigator) {
+                  const regs = await navigator.serviceWorker.getRegistrations();
+                  await Promise.all(regs.map((r) => r.update().catch(() => undefined)));
+                }
+              } catch {
+                // Ignore cleanup errors
+              }
+              window.location.reload();
+            });
+          }
+        }, 8000);
+      })();
+    </script>
   </body>
 </html>

@@ -24,6 +24,13 @@
   });
 
   onMount(() => {
+    (window as Window & { __LADGER_MOUNTED__?: boolean }).__LADGER_MOUNTED__ = true;
+    document.getElementById("ladger-boot-recovery")?.remove();
+    try {
+      sessionStorage.removeItem("ladger_preload_reload");
+    } catch {
+      // Ignore storage restrictions
+    }
     pwaStore.init();
     authStore.fetchMe();
     settingsStore.fetchLiveRate(false);

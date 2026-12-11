@@ -41,7 +41,7 @@ class PwaStore {
     );
     this.isInstalled = standaloneMatch.matches || isStandaloneIos;
 
-    standaloneMatch.addEventListener("change", (e) => {
+    standaloneMatch.addEventListener?.("change", (e) => {
       if (e.matches) {
         this.isInstalled = true;
         this.deferredPrompt = null;
@@ -67,9 +67,10 @@ class PwaStore {
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .then(() => {
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((registration) => {
           this.swReady = true;
+          registration.update().catch(() => undefined);
         })
         .catch(() => {
           this.swReady = false;

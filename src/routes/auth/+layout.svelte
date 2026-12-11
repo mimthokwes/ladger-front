@@ -22,4 +22,8 @@
   </div>
 {:else if !authStore.isAuthenticated}
   {@render children()}
+{:else}
+  <div class="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
+    Opening Ladger...
+  </div>
 {/if}

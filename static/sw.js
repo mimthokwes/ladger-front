@@ -1,36 +1,69 @@
-const CACHE_NAME = "ladger-pwa-v1";
-const APP_SHELL = [
-  "/",
-  "/manifest.webmanifest",
-  "/favicon.svg",
-  "/favicon.png",
-  "/pwa-192x192.png",
-  "/pwa-512x512.png",
-  "/pwa-maskable-512x512.png",
-  "/apple-touch-icon.png",
-];
+// Minimal, cache-safe Service Worker for Ladger PWA.
+// Never caches HTML or /_app/* JS/CSS bundles so deploys never cause
+// stale-chunk mismatches or MIME-error blank screens.
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch(() => undefined)
-      .then(() => self.skipWaiting())
-  );
+const OFFLINE_HTML = `<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ladger</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0A0A0A;
+      color: #F5F6F5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .card {
+      width: 100%;
+      max-width: 340px;
+      border: 1px solid #222222;
+      background: #121212;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+    p { margin: 0 0 18px; font-size: 13px; line-height: 1.5; color: #9A9F9E; }
+    button {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: #89E900;
+      color: #0A0A0A;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tidak dapat terhubung ke Ladger</h1>
+    <p>Periksa koneksi internet kamu lalu coba muat ulang halaman ini.</p>
+    <button type="button" onclick="window.location.reload()">Muat Ulang</button>
+  </div>
+</body>
+</html>`;
+
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((oldKey) => caches.delete(oldKey))
-        )
-      )
+      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -41,45 +74,22 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-
-  // Never cache live API traffic
   if (url.pathname.startsWith("/api/")) return;
 
-  // Navigation requests: network-first with cached app shell fallback
+  // Only handle top-level page navigations with network-only + clean offline fallback.
+  // All static chunks (/_app/*) go straight to browser HTTP cache + nginx immutable headers.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/", copy)).catch(() => undefined);
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
-    );
-    return;
-  }
-
-  // Static assets: stale-while-revalidate
-  if (
-    url.pathname.startsWith("/_app/") ||
-    /\.(?:svg|png|jpg|jpeg|webp|ico|woff2?|css|js|webmanifest)$/.test(url.pathname)
-  ) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
-            }
-            return response;
+      fetch(request).catch(
+        () =>
+          new Response(OFFLINE_HTML, {
+            status: 503,
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "Cache-Control": "no-store",
+            },
           })
-          .catch(() => cached);
-
-        return cached || networkFetch;
-      })
+      )
     );
   }
 });
