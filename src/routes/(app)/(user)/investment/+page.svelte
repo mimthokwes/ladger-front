@@ -16,8 +16,9 @@
   import EmptyState from "$lib/components/EmptyState.svelte";
   import DonutChart, { type DonutSlice } from "$lib/components/DonutChart.svelte";
   import BarChart from "$lib/components/BarChart.svelte";
+  import MarketChartCard from "$lib/components/MarketChartCard.svelte";
   import KpiGroup from "$lib/components/KpiGroup.svelte";
-  import { Plus, Trash2, RefreshCw, MoreVertical, Hand, GripVertical, Pencil } from "lucide-svelte";
+  import { Plus, Trash2, MoreVertical, Hand, GripVertical, Pencil } from "lucide-svelte";
 
   interface Instrument {
     id: number;
@@ -74,7 +75,6 @@
   const selectedInstStore = writable<Instrument | null>(null);
   let selectedInst = $state<Instrument | null>(null);
   let livePrice = $state<{ price: number; currency: string; changePercent24h: number | null } | null>(null);
-  let loadingPrice = $state(false);
 
   const txsQ = createQuery(
     derivedStore(selectedInstStore, ($inst) => ({
@@ -358,7 +358,6 @@
   }
 
   async function fetchLivePrice(inst: Instrument) {
-    loadingPrice = true;
     livePrice = null;
     try {
       const targetCurr = settingsStore.currency;
@@ -394,8 +393,6 @@
       };
     } catch {
       livePrice = null;
-    } finally {
-      loadingPrice = false;
     }
   }
 
@@ -616,6 +613,15 @@
     const sign = val > 0 ? "+" : "";
     return `${sign}${val.toFixed(1)}%`;
   }
+
+  function openAddInstrumentPrefilled(asset: { symbol: string; name: string; type: "crypto" | "stock" }) {
+    instSymbol = asset.symbol;
+    instName = asset.name;
+    instType = asset.type;
+    suggestions = [];
+    activeIndex = -1;
+    showInstModal = true;
+  }
 </script>
 
 <div class="space-y-6">
@@ -682,7 +688,301 @@
     ]}
   />
 
-  <!-- Row 2: Portfolio Treemap (Left) + Market Value vs Cost Basis BarChart (Right) -->
+  <!-- Interactive Live Market Chart (Portfolio Instruments + Search + Custom Interval) -->
+  <MarketChartCard
+    instruments={orderedInstruments}
+    selectedInstrument={selectedInst}
+    transactions={$txsQ.data ?? []}
+    onSelectInstrument={selectInstrument}
+    onAddInstrument={openAddInstrumentPrefilled}
+  />
+
+  <div class="grid grid-cols-[68px_minmax(0,1fr)] sm:grid-cols-[156px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+    <!-- Left Rail: Compact Scrollable Portfolio Switcher -->
+    <div class="min-w-0 flex flex-col border-r border-[var(--border-hairline)] max-h-[430px] sm:max-h-[480px]">
+      <div class="flex shrink-0 flex-col sm:flex-row items-center justify-between gap-1 border-b border-[var(--border-hairline)] px-1.5 py-2.5 sm:px-3 sm:py-3">
+        <h2 class="truncate text-[11px] sm:text-xs font-medium text-[var(--text-primary)]">Portfolio</h2>
+        {#if reorderMode}
+          <button
+            type="button"
+            onclick={() => (reorderMode = false)}
+            class="min-h-[28px] rounded-md bg-[var(--text-primary)] px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-[var(--text-inverse)]"
+          >
+            Selesai
+          </button>
+        {/if}
+      </div>
+
+      {#if $instrumentsQ.isPending}
+        <p class="p-2.5 sm:p-3 text-center sm:text-left text-[11px] sm:text-xs text-[var(--text-muted)]">Loading...</p>
+      {:else if orderedInstruments.length === 0}
+        <div class="p-2 sm:p-3">
+          <p class="text-center text-[10px] text-[var(--text-muted)] sm:hidden">Kosong</p>
+          <div class="hidden sm:block">
+            <EmptyState title="No instruments yet" description="Add a stock ticker (e.g. BBCA.JK) or crypto asset (BTC)." />
+          </div>
+        </div>
+      {:else}
+        <div role="list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+          {#each orderedInstruments as inst, idx (inst.id)}
+            {@const logoUrl = getInstrumentLogo(inst)}
+            {@const isSelected = selectedInst?.id === inst.id}
+            {@const openUpward = idx === orderedInstruments.length - 1 && orderedInstruments.length > 1}
+            <div
+              draggable={reorderMode}
+              ondragstart={() => (draggingInstId = inst.id)}
+              ondragover={(e) => {
+                if (!reorderMode) return;
+                e.preventDefault();
+                dragOverInstId = inst.id;
+              }}
+              ondrop={(e) => {
+                if (!reorderMode) return;
+                e.preventDefault();
+                handleDropInstrument(inst.id);
+              }}
+              ondragend={() => {
+                draggingInstId = null;
+                dragOverInstId = null;
+              }}
+              role="listitem"
+              class="relative flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-1.5 px-1 py-2 sm:px-2.5 sm:py-2.5 lg:px-3 transition-colors {isSelected
+                ? 'bg-[var(--bg-elevated)] border-l-2 border-l-[var(--accent)]'
+                : 'border-l-2 border-l-transparent hover:bg-[var(--bg-hover)]'} {reorderMode ? 'cursor-grab active:cursor-grabbing' : ''} {dragOverInstId === inst.id && draggingInstId !== inst.id
+                ? 'border-t-2 border-t-[var(--accent)]'
+                : ''} {draggingInstId === inst.id ? 'opacity-50' : ''}"
+            >
+              {#if reorderMode}
+                <GripVertical size={13} strokeWidth={1.5} class="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              {/if}
+
+              <button
+                type="button"
+                onclick={() => {
+                  if (!reorderMode) selectInstrument(inst);
+                }}
+                aria-current={isSelected ? "true" : undefined}
+                class="flex min-h-[44px] sm:min-h-[36px] w-full sm:flex-1 flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 text-center sm:text-left min-w-0"
+              >
+                {#if logoUrl}
+                  <img
+                    src={logoUrl}
+                    alt={inst.symbol}
+                    onerror={() => (failedLogos = { ...failedLogos, [inst.id]: true })}
+                    class="h-6 w-6 shrink-0 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] object-cover"
+                  />
+                {:else}
+                  <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[9px] font-semibold text-[var(--text-secondary)]">
+                    {inst.symbol.slice(0, 2).toUpperCase()}
+                  </div>
+                {/if}
+                <div class="w-full min-w-0">
+                  <p class="truncate text-[10px] sm:text-xs font-medium text-[var(--text-primary)]">{inst.symbol}</p>
+                  <p class="hidden lg:block truncate text-[11px] text-[var(--text-muted)]">{inst.name}</p>
+                </div>
+              </button>
+
+              {#if !reorderMode}
+                <div class="relative hidden sm:block">
+                  <button
+                    type="button"
+                    onclick={() => (openMenuInstId = openMenuInstId === inst.id ? null : inst.id)}
+                    class="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                    aria-label="Instrument options"
+                  >
+                    <MoreVertical size={14} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+
+                  {#if openMenuInstId === inst.id}
+                    <div class="absolute right-0 z-40 w-40 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1 shadow-xl {openUpward ? 'bottom-full mb-1' : 'top-full mt-1'}">
+                      <button
+                        type="button"
+                        onclick={() => {
+                          reorderMode = true;
+                          openMenuInstId = null;
+                        }}
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                      >
+                        <Hand size={13} strokeWidth={1.5} class="text-[var(--text-secondary)]" aria-hidden="true" />
+                        <span>Pindahkan urutan</span>
+                      </button>
+                      <button
+                        type="button"
+                        onclick={() => {
+                          openMenuInstId = null;
+                          deleteTarget = { kind: "instrument", id: inst.id, label: inst.symbol };
+                        }}
+                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
+                      >
+                        <Trash2 size={13} strokeWidth={1.5} aria-hidden="true" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  {/if}
+                </div>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Right Pane: Primary Transaction History (Fixed Header & Total Footer, Scrollable List) -->
+    <div class="min-w-0 flex flex-col max-h-[430px] sm:max-h-[480px] p-3 sm:p-5">
+      {#if !selectedInst}
+        <EmptyState
+          title="Select an instrument"
+          description="Choose an instrument on the left to view transaction history."
+        />
+      {:else}
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3 sm:pb-4">
+          <div class="min-w-0 flex-1">
+            <h2 class="truncate text-base sm:text-lg font-semibold text-[var(--text-primary)]">{selectedInst.symbol}</h2>
+            <p class="truncate text-xs sm:text-sm text-[var(--text-muted)]">{selectedInst.name}</p>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onclick={openTxModal}
+              class="min-h-[40px] sm:min-h-[34px] inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-[var(--text-inverse)]"
+            >
+              <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span class="sm:hidden">Record</span>
+              <span class="hidden sm:inline">Record transaction</span>
+            </button>
+
+            <!-- Mobile-only instrument options menu so Reorder & Delete remain fully accessible -->
+            {#if !reorderMode}
+              <div class="relative sm:hidden">
+                <button
+                  type="button"
+                  onclick={() => (openMenuInstId = openMenuInstId === selectedInst!.id ? null : selectedInst!.id)}
+                  class="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  aria-label="Instrument options"
+                >
+                  <MoreVertical size={15} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+
+                {#if openMenuInstId === selectedInst.id}
+                  <div class="absolute right-0 top-full z-40 mt-1 w-44 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1 shadow-xl">
+                    <button
+                      type="button"
+                      onclick={() => {
+                        reorderMode = true;
+                        openMenuInstId = null;
+                      }}
+                      class="flex min-h-[40px] w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                    >
+                      <Hand size={14} strokeWidth={1.5} class="text-[var(--text-secondary)]" aria-hidden="true" />
+                      <span>Pindahkan urutan</span>
+                    </button>
+                    <button
+                      type="button"
+                      onclick={() => {
+                        openMenuInstId = null;
+                        deleteTarget = { kind: "instrument", id: selectedInst!.id, label: selectedInst!.symbol };
+                      }}
+                      class="flex min-h-[40px] w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
+                      <span>Delete {selectedInst.symbol}</span>
+                    </button>
+                  </div>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        </div>
+
+        <div class="mt-2 sm:mt-3 flex flex-1 min-h-0 flex-col">
+          {#if $txsQ.isPending}
+            <p class="py-2 text-xs sm:text-sm text-[var(--text-muted)]">Loading transactions...</p>
+          {:else if ($txsQ.data ?? []).length === 0}
+            <p class="py-2 text-xs sm:text-sm text-[var(--text-muted)]">No transactions recorded for this instrument yet.</p>
+          {:else}
+            {@const txList = $txsQ.data ?? []}
+            <div class="flex-1 min-h-0 overflow-y-auto pr-1 divide-y divide-[var(--border-hairline)]">
+              {#each txList as tx, idx (tx.id)}
+                {@const openTxUpward = idx === txList.length - 1 && txList.length > 1}
+                <div class="flex items-start sm:items-center justify-between gap-2 py-2.5 sm:py-3">
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs sm:text-sm font-medium text-[var(--text-primary)]">
+                      <span class={tx.type === "buy" ? "text-[var(--positive)]" : "text-[var(--danger)]"}>
+                        {tx.type === "buy" ? "Buy" : "Sell"}
+                      </span>
+                      <span class="ml-1.5 sm:ml-2 tabular-nums">{parseFloat(tx.quantity)} unit</span>
+                    </p>
+                    <p class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)] sm:hidden">
+                      {formatCurrency(tx.price)}
+                    </p>
+                    <p class="mt-0.5 truncate text-[11px] sm:text-xs text-[var(--text-muted)]">
+                      {formatDate(tx.transactionDate)}{tx.notes ? ` · ${tx.notes}` : ""}
+                    </p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                    <span class="hidden sm:inline text-sm tabular-nums text-[var(--text-primary)]">
+                      {formatCurrency(tx.price)}
+                    </span>
+                    <div class="relative">
+                      <button
+                        type="button"
+                        onclick={() => (openMenuTxId = openMenuTxId === tx.id ? null : tx.id)}
+                        class="flex min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 items-center justify-center rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                        aria-label="Transaction options"
+                      >
+                        <MoreVertical size={14} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+
+                      {#if openMenuTxId === tx.id}
+                        <div class="absolute right-0 z-40 w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1 shadow-xl {openTxUpward ? 'bottom-full mb-1' : 'top-full mt-1'}">
+                          <button
+                            type="button"
+                            onclick={() => openEditTxModal(tx)}
+                            class="flex min-h-[40px] sm:min-h-0 w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                          >
+                            <Pencil size={13} strokeWidth={1.5} class="text-[var(--text-secondary)]" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onclick={() => {
+                              openMenuTxId = null;
+                              deleteTarget = { kind: "tx", id: tx.id, label: `Transaction #${tx.id}` };
+                            }}
+                            class="flex min-h-[40px] sm:min-h-0 w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
+                          >
+                            <Trash2 size={13} strokeWidth={1.5} aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      {/if}
+                    </div>
+                  </div>
+                </div>
+              {/each}
+            </div>
+
+            <div class="mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border-strong)] pt-3">
+              <span class="text-xs sm:text-sm text-[var(--text-secondary)]">Total {selectedInst.symbol}</span>
+              <div class="text-right tabular-nums">
+                <p class="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                  {formatHoldings(totalHoldings)} {selectedInst.symbol}
+                </p>
+                {#if livePrice}
+                  <p class="text-[11px] sm:text-xs text-[var(--text-muted)]">
+                    ≈ {formatRawCurrency(totalHoldings * livePrice.price, livePrice.currency)}
+                  </p>
+                {/if}
+              </div>
+            </div>
+          {/if}
+        </div>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Portfolio Treemap (Left) + Market Value vs Cost Basis BarChart (Right) -->
   <div class="grid gap-6 lg:grid-cols-12">
     <div class="lg:col-span-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 flex flex-col">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-1.5">
@@ -773,262 +1073,6 @@
         />
       {:else}
         <p class="text-xs text-[var(--text-muted)]">No transaction history yet to display the chart.</p>
-      {/if}
-    </div>
-  </div>
-
-  <div class="grid gap-6 lg:grid-cols-3">
-    <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-      <div class="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-3">
-        <h2 class="text-sm font-medium text-[var(--text-primary)]">Portfolio</h2>
-        {#if reorderMode}
-          <button
-            type="button"
-            onclick={() => (reorderMode = false)}
-            class="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[var(--text-inverse)]"
-          >
-            Selesai
-          </button>
-        {/if}
-      </div>
-
-      {#if $instrumentsQ.isPending}
-        <p class="p-4 text-sm text-[var(--text-muted)]">Loading...</p>
-      {:else if orderedInstruments.length === 0}
-        <div class="p-4">
-          <EmptyState title="No instruments yet" description="Add a stock ticker (e.g. BBCA.JK) or crypto asset (BTC)." />
-        </div>
-      {:else}
-        <div class="divide-y divide-[var(--border-hairline)]">
-          {#each orderedInstruments as inst (inst.id)}
-            {@const logoUrl = getInstrumentLogo(inst)}
-            <div
-              draggable={reorderMode}
-              ondragstart={() => (draggingInstId = inst.id)}
-              ondragover={(e) => {
-                if (!reorderMode) return;
-                e.preventDefault();
-                dragOverInstId = inst.id;
-              }}
-              ondrop={(e) => {
-                if (!reorderMode) return;
-                e.preventDefault();
-                handleDropInstrument(inst.id);
-              }}
-              ondragend={() => {
-                draggingInstId = null;
-                dragOverInstId = null;
-              }}
-              role="listitem"
-              class="relative flex items-center justify-between gap-2 px-4 py-3 transition-colors {selectedInst?.id === inst.id
-                ? 'bg-[var(--bg-elevated)]'
-                : 'hover:bg-[var(--bg-hover)]'} {reorderMode ? 'cursor-grab active:cursor-grabbing' : ''} {dragOverInstId === inst.id && draggingInstId !== inst.id
-                ? 'border-t-2 border-t-[var(--accent)]'
-                : ''} {draggingInstId === inst.id ? 'opacity-50' : ''}"
-            >
-              {#if reorderMode}
-                <GripVertical size={15} strokeWidth={1.5} class="shrink-0 text-[var(--text-muted)]" />
-              {/if}
-
-              <button
-                type="button"
-                onclick={() => {
-                  if (!reorderMode) selectInstrument(inst);
-                }}
-                class="flex flex-1 items-center gap-3 text-left min-w-0"
-              >
-                {#if logoUrl}
-                  <img
-                    src={logoUrl}
-                    alt={inst.symbol}
-                    onerror={() => (failedLogos = { ...failedLogos, [inst.id]: true })}
-                    class="h-7 w-7 shrink-0 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] object-cover"
-                  />
-                {:else}
-                  <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[10px] font-semibold text-[var(--text-secondary)]">
-                    {inst.symbol.slice(0, 2).toUpperCase()}
-                  </div>
-                {/if}
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-medium text-[var(--text-primary)]">{inst.symbol}</p>
-                  <p class="truncate text-xs text-[var(--text-muted)]">{inst.name} · {inst.type}</p>
-                </div>
-              </button>
-
-              {#if !reorderMode}
-                <div class="relative">
-                  <button
-                    type="button"
-                    onclick={() => (openMenuInstId = openMenuInstId === inst.id ? null : inst.id)}
-                    class="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
-                    aria-label="Instrument options"
-                  >
-                    <MoreVertical size={15} strokeWidth={1.5} />
-                  </button>
-
-                  {#if openMenuInstId === inst.id}
-                    <div class="absolute right-0 top-full z-40 mt-1 w-44 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1 shadow-xl">
-                      <button
-                        type="button"
-                        onclick={() => {
-                          reorderMode = true;
-                          openMenuInstId = null;
-                        }}
-                        class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-                      >
-                        <Hand size={14} strokeWidth={1.5} class="text-[var(--text-secondary)]" />
-                        <span>Pindahkan urutan</span>
-                      </button>
-                      <button
-                        type="button"
-                        onclick={() => {
-                          openMenuInstId = null;
-                          deleteTarget = { kind: "instrument", id: inst.id, label: inst.symbol };
-                        }}
-                        class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
-                      >
-                        <Trash2 size={14} strokeWidth={1.5} />
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  {/if}
-                </div>
-              {/if}
-            </div>
-          {/each}
-        </div>
-      {/if}
-    </div>
-
-    <div class="lg:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-      {#if !selectedInst}
-        <EmptyState
-          title="Select an instrument"
-          description="Choose an instrument on the left to view live market prices and transaction history."
-        />
-      {:else}
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-          <div>
-            <h2 class="text-lg font-semibold text-[var(--text-primary)]">{selectedInst.symbol}</h2>
-            <p class="text-sm text-[var(--text-muted)]">{selectedInst.name}</p>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <div class="text-right tabular-nums">
-              {#if loadingPrice}
-                <p class="text-sm text-[var(--text-muted)]">Fetching price...</p>
-              {:else if livePrice}
-                <p class="text-base font-semibold text-[var(--text-primary)]">
-                  {formatRawCurrency(livePrice.price, livePrice.currency)}
-                </p>
-                {#if livePrice.changePercent24h !== null}
-                  <p class="text-xs {livePrice.changePercent24h >= 0 ? 'text-[var(--positive)]' : 'text-[var(--danger)]'}">
-                    {livePrice.changePercent24h >= 0 ? "+" : ""}{livePrice.changePercent24h.toFixed(2)}% (24j)
-                  </p>
-                {/if}
-              {:else}
-                <p class="text-xs text-[var(--text-muted)]">Price unavailable</p>
-              {/if}
-            </div>
-
-            <button
-              type="button"
-              onclick={() => selectedInst && fetchLivePrice(selectedInst)}
-              class="rounded-lg border border-[var(--border-strong)] p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
-              aria-label="Refresh price"
-            >
-              <RefreshCw size={15} strokeWidth={1.5} />
-            </button>
-
-            <button
-              type="button"
-              onclick={openTxModal}
-              class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 py-2 text-xs font-medium text-[var(--text-inverse)]"
-            >
-              <Plus size={14} strokeWidth={1.5} />
-              <span>Record transaction</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-4">
-          {#if $txsQ.isPending}
-            <p class="text-sm text-[var(--text-muted)]">Loading transactions...</p>
-          {:else if ($txsQ.data ?? []).length === 0}
-            <p class="text-sm text-[var(--text-muted)]">No transactions recorded for this instrument yet.</p>
-          {:else}
-            <div class="divide-y divide-[var(--border-hairline)]">
-              {#each $txsQ.data ?? [] as tx (tx.id)}
-                <div class="flex items-center justify-between py-3">
-                  <div>
-                    <p class="text-sm font-medium text-[var(--text-primary)]">
-                      <span class={tx.type === "buy" ? "text-[var(--positive)]" : "text-[var(--danger)]"}>
-                        {tx.type === "buy" ? "Buy" : "Sell"}
-                      </span>
-                      <span class="ml-2 tabular-nums">{parseFloat(tx.quantity)} unit</span>
-                    </p>
-                    <p class="text-xs text-[var(--text-muted)]">
-                      {formatDate(tx.transactionDate)}{tx.notes ? ` · ${tx.notes}` : ""}
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-sm tabular-nums text-[var(--text-primary)]">
-                      {formatCurrency(tx.price)}
-                    </span>
-                    <div class="relative">
-                      <button
-                        type="button"
-                        onclick={() => (openMenuTxId = openMenuTxId === tx.id ? null : tx.id)}
-                        class="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                        aria-label="Transaction options"
-                      >
-                        <MoreVertical size={14} strokeWidth={1.5} />
-                      </button>
-
-                      {#if openMenuTxId === tx.id}
-                        <div class="absolute right-0 top-full z-40 mt-1 w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1 shadow-xl">
-                          <button
-                            type="button"
-                            onclick={() => openEditTxModal(tx)}
-                            class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-                          >
-                            <Pencil size={13} strokeWidth={1.5} class="text-[var(--text-secondary)]" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onclick={() => {
-                              openMenuTxId = null;
-                              deleteTarget = { kind: "tx", id: tx.id, label: `Transaction #${tx.id}` };
-                            }}
-                            class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-[var(--danger)] hover:bg-[var(--bg-hover)]"
-                          >
-                            <Trash2 size={13} strokeWidth={1.5} />
-                            <span>Delete</span>
-                          </button>
-                        </div>
-                      {/if}
-                    </div>
-                  </div>
-                </div>
-              {/each}
-            </div>
-
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-strong)] pt-3.5">
-              <span class="text-sm text-[var(--text-secondary)]">Total {selectedInst.symbol}</span>
-              <div class="text-right tabular-nums">
-                <p class="text-sm font-semibold text-[var(--text-primary)]">
-                  {formatHoldings(totalHoldings)} {selectedInst.symbol}
-                </p>
-                {#if livePrice}
-                  <p class="text-xs text-[var(--text-muted)]">
-                    ≈ {formatRawCurrency(totalHoldings * livePrice.price, livePrice.currency)}
-                  </p>
-                {/if}
-              </div>
-            </div>
-          {/if}
-        </div>
       {/if}
     </div>
   </div>
