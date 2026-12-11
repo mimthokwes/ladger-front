@@ -5,6 +5,7 @@
   import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
   import { authStore } from "$lib/stores/auth.svelte";
   import { settingsStore } from "$lib/stores/settings.svelte";
+  import { pwaStore } from "$lib/stores/pwa.svelte";
   import ToastContainer from "$lib/components/ToastContainer.svelte";
 
   interface Props {
@@ -23,6 +24,7 @@
   });
 
   onMount(() => {
+    pwaStore.init();
     authStore.fetchMe();
     settingsStore.fetchLiveRate(false);
   });

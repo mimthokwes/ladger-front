@@ -11,11 +11,14 @@
     type ThemeId,
   } from "$lib/stores/settings.svelte";
   import { toast } from "$lib/stores/toast.svelte";
-  import { Check, RefreshCw } from "lucide-svelte";
+  import { pwaStore } from "$lib/stores/pwa.svelte";
+  import BrandLogo from "$lib/components/BrandLogo.svelte";
+  import { Check, RefreshCw, Download, Smartphone } from "lucide-svelte";
 
   let name = $state(authStore.user?.name ?? "");
   let password = $state("");
   let saving = $state(false);
+  let showInstallGuide = $state(false);
 
   const themeOptions = THEME_LIST;
 
@@ -54,6 +57,20 @@
 
   function handlePrivacyToggle() {
     settingsStore.toggleHideNominal();
+  }
+
+  async function handleInstallApp() {
+    const result = await pwaStore.triggerInstall();
+    if (result === "accepted") {
+      showInstallGuide = false;
+      toast.success("Ladger sedang dipasang ke perangkat kamu");
+    } else if (result === "dismissed") {
+      toast.show("Instalasi dibatalkan. Kamu bisa install lagi kapan saja.", "info");
+    } else if (result === "already-installed") {
+      toast.success("Ladger sudah terpasang sebagai aplikasi.");
+    } else {
+      showInstallGuide = !showInstallGuide;
+    }
   }
 </script>
 
@@ -163,6 +180,90 @@
             {settingsStore.hideNominal ? "Active" : "Off"}
           </button>
         </div>
+      </div>
+
+      <!-- Install App (PWA) -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <BrandLogo size="md" iconOnly />
+            <div class="min-w-0">
+              <h2 class="text-sm font-medium text-[var(--text-primary)]">Install App (PWA)</h2>
+              <p class="mt-0.5 text-xs text-[var(--text-muted)]">
+                Pasang Ladger ke layar utama HP atau desktop untuk akses layar penuh.
+              </p>
+            </div>
+          </div>
+
+          {#if pwaStore.isInstalled}
+            <span class="shrink-0 rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--positive-subtle)] text-[var(--positive)]">
+              Installed
+            </span>
+          {:else if pwaStore.canPrompt}
+            <span class="shrink-0 rounded px-2 py-0.5 text-[11px] font-medium bg-[var(--accent-subtle)] text-[var(--accent-text)]">
+              Ready
+            </span>
+          {:else}
+            <span class="shrink-0 rounded border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+              {pwaStore.isIos ? "iOS Safari" : "Web App"}
+            </span>
+          {/if}
+        </div>
+
+        {#if pwaStore.isInstalled}
+          <div class="flex items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs text-[var(--positive)]">
+            <Check size={15} strokeWidth={2} aria-hidden="true" />
+            <span>Ladger sudah terpasang dan berjalan sebagai aplikasi di perangkat ini.</span>
+          </div>
+        {:else}
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick={handleInstallApp}
+              disabled={pwaStore.installing}
+              class="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] transition hover:opacity-90 disabled:opacity-50"
+            >
+              {#if pwaStore.canPrompt}
+                <Download size={15} strokeWidth={2} aria-hidden="true" />
+                <span>{pwaStore.installing ? "Membuka prompt..." : "Install App"}</span>
+              {:else}
+                <Smartphone size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{showInstallGuide ? "Sembunyikan panduan" : "Install App"}</span>
+              {/if}
+            </button>
+
+            {#if pwaStore.canPrompt}
+              <span class="text-xs text-[var(--text-muted)]">
+                Siap dipasang langsung dengan ikon Ladger.
+              </span>
+            {/if}
+          </div>
+
+          {#if showInstallGuide}
+            <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5 text-xs text-[var(--text-secondary)] space-y-2">
+              {#if pwaStore.isIos}
+                <p class="font-medium text-[var(--text-primary)]">Cara install di iPhone / iPad (Safari):</p>
+                <ol class="list-decimal space-y-1 pl-4 text-[var(--text-muted)]">
+                  <li>Ketuk tombol <strong class="text-[var(--text-primary)]">Share</strong> di bilah bawah Safari.</li>
+                  <li>Pilih <strong class="text-[var(--text-primary)]">Add to Home Screen</strong> (Tambahkan ke Layar Utama).</li>
+                  <li>Ketuk <strong class="text-[var(--text-primary)]">Add</strong> untuk memasang ikon Ladger.</li>
+                </ol>
+              {:else if pwaStore.isInsecureLan}
+                <p class="font-medium text-[var(--text-primary)]">Browser butuh HTTPS untuk prompt install otomatis</p>
+                <p class="text-[var(--text-muted)]">
+                  Saat ini halaman dibuka lewat HTTP lokal. Agar tombol install langsung memunculkan dialog native di HP, buka Ladger lewat domain <strong class="text-[var(--text-primary)]">HTTPS</strong> (atau <code class="font-mono text-[var(--text-primary)]">localhost</code>), atau pilih <strong class="text-[var(--text-primary)]">Menu (⋮) → Add to Home screen</strong> di Chrome.
+                </p>
+              {:else}
+                <p class="font-medium text-[var(--text-primary)]">Cara install dari browser:</p>
+                <ol class="list-decimal space-y-1 pl-4 text-[var(--text-muted)]">
+                  <li>Buka menu browser (<strong class="text-[var(--text-primary)]">⋮</strong> di Chrome/Edge Android atau ikon install di address bar desktop).</li>
+                  <li>Pilih <strong class="text-[var(--text-primary)]">Install app</strong> atau <strong class="text-[var(--text-primary)]">Add to Home screen</strong>.</li>
+                  <li>Konfirmasi untuk memasang Ladger di perangkat kamu.</li>
+                </ol>
+              {/if}
+            </div>
+          {/if}
+        {/if}
       </div>
     </div>
 

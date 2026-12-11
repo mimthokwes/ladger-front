@@ -13,7 +13,6 @@
     HeartPulse,
     Settings,
     Shield,
-    ShieldCheck,
     LogOut,
   } from "lucide-svelte";
 
@@ -55,9 +54,7 @@
   <!-- Desktop Slim Icon-Only Sidebar (64px wide, full height, hover tooltips) -->
   <aside class="hidden md:sticky md:top-0 md:flex md:h-screen md:w-16 md:shrink-0 md:flex-col md:items-center md:border-r md:border-[var(--border-hairline)] md:bg-[var(--bg-surface)]">
     <div class="group relative flex h-16 w-full items-center justify-center border-b border-[var(--border-hairline)]">
-      <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
-        <ShieldCheck size={18} strokeWidth={1.75} class="text-[var(--accent-text)]" />
-      </div>
+      <BrandLogo iconOnly />
       <span class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
         Ladger
       </span>

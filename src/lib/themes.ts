@@ -396,6 +396,11 @@ export function applyThemePayloadToDom(payload: Pick<StoredThemePayload, "themeI
   html.dataset.themeMode = payload.mode;
   html.classList.toggle("dark", payload.mode === "dark");
   html.classList.toggle("light", payload.mode === "light");
+
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta && payload.vars["--bg-surface"]) {
+    themeMeta.setAttribute("content", payload.vars["--bg-surface"]);
+  }
 }
 
 export function saveThemeToStorage(theme: ThemeDefinition): void {
