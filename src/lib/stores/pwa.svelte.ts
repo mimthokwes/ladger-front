@@ -65,9 +65,16 @@ class PwaStore {
       this.deferredPrompt = null;
     });
 
+    if ("caches" in window) {
+      window.caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((key) => window.caches.delete(key))))
+        .catch(() => undefined);
+    }
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .register("/sw-v2.js", { scope: "/", updateViaCache: "none" })
         .then((registration) => {
           this.swReady = true;
           registration.update().catch(() => undefined);
